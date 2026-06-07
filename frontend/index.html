@@ -59,10 +59,10 @@
     <div class="sidebar-footer">
       <div class="system-status">
         <div class="status-dot"></div>
-        <div class="status-text">
-          <span class="status-label">Система активна</span>
-          <span class="status-sub">API: localhost:8000</span>
-        </div>
+          <div class="status-text">
+            <span class="status-label">Система активна</span>
+            <span class="status-sub" id="api-host-label">API: загрузка...</span>
+          </div>
       </div>
     </div>
   </aside>
@@ -381,6 +381,9 @@
 <script src="js/patient_profile.js"></script>
 
 <script>
+  // API host ko'rsatish
+  const _lbl = document.getElementById('api-host-label');
+  if (_lbl) _lbl.textContent = 'API: ' + window.location.hostname;
   initApp();
 </script>
 
