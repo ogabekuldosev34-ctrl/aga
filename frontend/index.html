@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Care Track Clinic — MRMS</title>
+  <meta name="description" content="Система управления медицинскими картами клиники Care Track Clinic" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- ─── Sidebar ─────────────────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <a class="logo-icon" href="#">
+        <div class="logo-mark">CT</div>
+        <div class="logo-text">
+          <span class="logo-name">Care Track</span>
+          <span class="logo-sub">Clinic MRMS</span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="nav-section">
+      <p class="nav-label">Главное меню</p>
+
+      <div class="nav-item active" data-page="dashboard" id="nav-dashboard">
+        <span class="nav-icon">📊</span>
+        <span>Панель</span>
+      </div>
+
+      <div class="nav-item" data-page="doctors" id="nav-doctors">
+        <span class="nav-icon">🩺</span>
+        <span>Врачи</span>
+        <span class="nav-badge" id="badge-doctors">—</span>
+      </div>
+
+      <div class="nav-item" data-page="patients" id="nav-patients">
+        <span class="nav-icon">👥</span>
+        <span>Пациенты</span>
+        <span class="nav-badge" id="badge-patients">—</span>
+      </div>
+
+      <div class="nav-item" data-page="diagnoses" id="nav-diagnoses">
+        <span class="nav-icon">📋</span>
+        <span>Диагнозы</span>
+        <span class="nav-badge" id="badge-diagnoses">—</span>
+      </div>
+
+      <!-- Скрытый пункт навигации профиля, отображается только при открытии профиля -->
+      <div class="nav-item" data-page="patient-profile" id="nav-patient-profile" style="display:none">
+        <span class="nav-icon">👤</span>
+        <span id="nav-profile-name">Профиль</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="system-status">
+        <div class="status-dot"></div>
+        <div class="status-text">
+          <span class="status-label">Система активна</span>
+          <span class="status-sub">API: localhost:8000</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── Main ─────────────────────────────────────────────────────────────── -->
+  <div class="main-content">
+
+    <!-- Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <!-- Кнопка возврата для страницы профиля -->
+        <div id="header-breadcrumb" style="display:none;align-items:center;gap:8px;margin-bottom:2px">
+          <button onclick="navigate('patients')" style="background:none;border:none;color:var(--text-secondary);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;padding:0;font-family:inherit">
+            ← Пациенты
+          </button>
+        </div>
+        <h1 class="page-title" id="header-title">Панель управления</h1>
+        <p class="page-subtitle" id="header-subtitle">Обзор системы Care Track Clinic</p>
+      </div>
+      <div class="header-right" id="header-right-controls">
+        <div class="header-search" id="header-search-box">
+          <span style="font-size:12px;color:var(--text-muted)">🔍</span>
+          <input class="search-input" id="global-search" type="text" placeholder="Поиск..." />
+        </div>
+        <button class="btn-icon" title="Уведомления" id="btn-notif">🔔</button>
+        <div class="user-avatar" id="user-role-avatar" title="Пользователь">АД</div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content">
+
+      <!-- ─── Dashboard Page ─────────────────────────────────────────────── -->
+      <div class="page-view active" id="page-dashboard">
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">🏥</div>
+            <div class="stat-value" id="stat-doctors">—</div>
+            <div class="stat-label">Врачей</div>
+            <div class="stat-sublabel">В штате клиники</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="stat-patients">—</div>
+            <div class="stat-label">Пациентов</div>
+            <div class="stat-sublabel">Зарегистрировано</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-value" id="stat-diagnoses">—</div>
+            <div class="stat-label">Диагнозов</div>
+            <div class="stat-sublabel">Всего поставлено</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-value" style="color:var(--accent-red)" id="stat-critical">—</div>
+            <div class="stat-label">Критических</div>
+            <div class="stat-sublabel">Требуют внимания</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Распределение по тяжести</div>
+                <div class="card-subtitle">Диагнозы по степени тяжести</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="severity-bars" id="severity-bars">
+                <div class="loading-spinner"><div class="spinner"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Специализации врачей</div>
+                <div class="card-subtitle">Состав отделений клиники</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="specializations-list">
+                <div class="loading-spinner"><div class="spinner"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Последние пациенты</div>
+                <div class="card-subtitle">Недавно зарегистрированные</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="navigate('patients')">Все</button>
+            </div>
+            <div class="card-body">
+              <div id="recent-patients-list">
+                <div class="loading-spinner"><div class="spinner"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Последние диагнозы</div>
+                <div class="card-subtitle">Недавно поставленные</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="navigate('diagnoses')">Все</button>
+            </div>
+            <div class="card-body">
+              <div id="recent-diagnoses-list">
+                <div class="loading-spinner"><div class="spinner"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Doctors Page ───────────────────────────────────────────────── -->
+      <div class="page-view" id="page-doctors">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Список врачей</div>
+              <div class="card-subtitle">Медицинский персонал клиники</div>
+            </div>
+            <button class="btn btn-primary" id="btn-add-doctor">➕ Добавить врача</button>
+          </div>
+          <div class="card-body">
+            <div class="table-toolbar">
+              <div class="table-search">
+                <span style="font-size:12px;color:var(--text-muted)">🔍</span>
+                <input type="text" id="search-doctors" placeholder="Поиск по имени, специализации..." />
+              </div>
+              <div class="filter-group">
+                <select class="filter-select" id="filter-doctor-dept">
+                  <option value="">Все отделения</option>
+                </select>
+                <select class="filter-select" id="filter-doctor-spec">
+                  <option value="">Все специализации</option>
+                </select>
+              </div>
+            </div>
+            <div class="data-table-wrapper">
+              <table class="data-table" id="doctors-table">
+                <thead>
+                  <tr>
+                    <th>Врач</th>
+                    <th>Специализация</th>
+                    <th>Отделение</th>
+                    <th>Телефон</th>
+                    <th>Email</th>
+                    <th>Пациентов</th>
+                    <th>Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="doctors-tbody">
+                  <tr><td colspan="7"><div class="loading-spinner"><div class="spinner"></div></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="doctors-count"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Patients Page ─────────────────────────────────────────────── -->
+      <div class="page-view" id="page-patients">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Список пациентов</div>
+              <div class="card-subtitle">Картотека пациентов клиники</div>
+            </div>
+            <button class="btn btn-primary" id="btn-add-patient">➕ Добавить пациента</button>
+          </div>
+          <div class="card-body">
+            <div class="table-toolbar">
+              <div class="table-search">
+                <span style="font-size:12px;color:var(--text-muted)">🔍</span>
+                <input type="text" id="search-patients" placeholder="Поиск по имени, врачу, адресу..." />
+              </div>
+              <div class="filter-group">
+                <select class="filter-select" id="filter-patient-gender">
+                  <option value="">Любой пол</option>
+                  <option value="male">Мужской</option>
+                  <option value="female">Женский</option>
+                </select>
+                <select class="filter-select" id="filter-patient-blood">
+                  <option value="">Группа крови</option>
+                  <option value="A+">A+</option><option value="A-">A-</option>
+                  <option value="B+">B+</option><option value="B-">B-</option>
+                  <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                  <option value="O+">O+</option><option value="O-">O-</option>
+                </select>
+                <select class="filter-select" id="filter-patient-doctor">
+                  <option value="">Все врачи</option>
+                </select>
+              </div>
+            </div>
+            <div class="data-table-wrapper">
+              <table class="data-table" id="patients-table">
+                <thead>
+                  <tr>
+                    <th>Пациент</th>
+                    <th>Пол</th>
+                    <th>Дата рождения</th>
+                    <th>Группа крови</th>
+                    <th>Телефон</th>
+                    <th>Лечащий врач</th>
+                    <th>Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="patients-tbody">
+                  <tr><td colspan="7"><div class="loading-spinner"><div class="spinner"></div></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="patients-count"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Diagnoses Page ────────────────────────────────────────────── -->
+      <div class="page-view" id="page-diagnoses">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Диагнозы и заболевания</div>
+              <div class="card-subtitle">Полная история диагнозов МКБ-10</div>
+            </div>
+            <button class="btn btn-primary" id="btn-add-diagnosis">➕ Добавить диагноз</button>
+          </div>
+          <div class="card-body">
+            <div class="table-toolbar">
+              <div class="table-search">
+                <span style="font-size:12px;color:var(--text-muted)">🔍</span>
+                <input type="text" id="search-diagnoses" placeholder="Поиск по коду МКБ, описанию, пациенту..." />
+              </div>
+              <div class="filter-group">
+                <select class="filter-select" id="filter-diagnosis-severity">
+                  <option value="">Любая тяжесть</option>
+                  <option value="mild">Лёгкая</option>
+                  <option value="moderate">Средняя</option>
+                  <option value="severe">Тяжёлая</option>
+                  <option value="critical">Критическая</option>
+                </select>
+                <select class="filter-select" id="filter-diagnosis-patient">
+                  <option value="">Все пациенты</option>
+                </select>
+              </div>
+            </div>
+            <div class="data-table-wrapper">
+              <table class="data-table" id="diagnoses-table">
+                <thead>
+                  <tr>
+                    <th>Код МКБ</th>
+                    <th>Описание</th>
+                    <th>Тяжесть</th>
+                    <th>Пациент</th>
+                    <th>Дата</th>
+                    <th>Заметки</th>
+                    <th>Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="diagnoses-tbody">
+                  <tr><td colspan="7"><div class="loading-spinner"><div class="spinner"></div></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="diagnoses-count"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Patient Profile Page ──────────────────────────────────────── -->
+      <div class="page-view" id="page-patient-profile">
+        <div id="profile-content">
+          <div class="loading-spinner"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ─── Modals ──────────────────────────────────────────────────────────────── -->
+<div id="modal-overlay" class="modal-overlay">
+  <div class="modal" id="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Форма</h2>
+      <button class="modal-close" id="modal-close">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- ─── Toast Container ────────────────────────────────────────────────────── -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ─── Scripts ────────────────────────────────────────────────────────────── -->
+<script src="js/rbac.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/doctors.js"></script>
+<script src="js/patients.js"></script>
+<script src="js/diagnoses.js"></script>
+<script src="js/patient_profile.js"></script>
+
+<script>
+  initApp();
+</script>
+
+</body>
+</html>
