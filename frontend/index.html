@@ -5,13 +5,347 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Care Track Clinic — MRMS</title>
   <meta name="description" content="Система управления медицинскими картами клиники Care Track Clinic" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════════════════════════════
+       DESIGN TOKENS
+    ═══════════════════════════════════════════════════════════════ */
+    :root {
+      --bg-app:      #f0f4f8;
+      --bg-surface:  #ffffff;
+      --bg-subtle:   #f7f9fc;
+      --bg-muted:    #eef2f7;
+
+      --border:        #e3e9f0;
+      --border-focus:  #4db8a8;
+      --border-strong: #c8d5e3;
+
+      --accent:        #2fb8a4;
+      --accent-hover:  #25a492;
+      --accent-light:  #e6f7f5;
+      --accent-muted:  #b2e4de;
+
+      --green:    #34c48e; --green-bg: #e8faf3;
+      --amber:    #f5a623; --amber-bg: #fef6e7;
+      --red:      #e8435a; --red-bg:   #fde8eb;
+      --violet:   #7b6ef6; --violet-bg:#f0eeff;
+      --blue:     #3b82f6; --blue-bg:  #eff6ff;
+      --pink:     #ec4899; --pink-bg:  #fce7f3;
+      --cyan:     #06b6d4; --cyan-bg:  #e0f9ff;
+
+      --accent-green:  var(--green);
+      --accent-amber:  var(--amber);
+      --accent-red:    var(--red);
+      --accent-pink:   var(--pink);
+      --accent-cyan:   var(--cyan);
+      --accent-violet: var(--violet);
+
+      --text-primary:   #1a2332;
+      --text-secondary: #4a5568;
+      --text-muted:     #8a99ae;
+      --text-disabled:  #b8c4d0;
+
+      --sidebar-width: 264px;
+      --header-height: 68px;
+
+      --r-xs: 4px; --r-sm: 8px; --r-md: 12px;
+      --r-lg: 16px; --r-xl: 20px; --r-2xl: 24px; --r-full: 9999px;
+
+      --shadow-xs:   0 1px 2px rgba(20,40,80,.04);
+      --shadow-sm:   0 2px 8px rgba(20,40,80,.06),0 1px 2px rgba(20,40,80,.04);
+      --shadow-md:   0 4px 16px rgba(20,40,80,.08),0 2px 4px rgba(20,40,80,.04);
+      --shadow-lg:   0 8px 32px rgba(20,40,80,.10),0 2px 8px rgba(20,40,80,.06);
+      --shadow-xl:   0 16px 48px rgba(20,40,80,.12),0 4px 12px rgba(20,40,80,.06);
+      --shadow-focus: 0 0 0 3px rgba(47,184,164,.20);
+
+      --ease: cubic-bezier(.4,0,.2,1);
+      --dur: .18s;
+      --tr: all var(--dur) var(--ease);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════════════════════════ */
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg-app);color:var(--text-primary);line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+    /* ═══════════════════════════════════════════════════════════════
+       LAYOUT
+    ═══════════════════════════════════════════════════════════════ */
+    .app-wrapper{display:flex;min-height:100vh;}
+
+    /* ── Sidebar ── */
+    .sidebar{width:var(--sidebar-width);background:var(--bg-surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;box-shadow:var(--shadow-sm);}
+    .sidebar-logo{padding:24px 20px;border-bottom:1px solid var(--border);}
+    .logo-icon{display:flex;align-items:center;gap:14px;text-decoration:none;}
+    .logo-mark{width:40px;height:40px;background:linear-gradient(135deg,var(--accent) 0%,#1a9e8c 100%);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:white;flex-shrink:0;box-shadow:0 4px 12px rgba(47,184,164,.30);}
+    .logo-text{display:flex;flex-direction:column;gap:1px;}
+    .logo-name{font-size:15px;font-weight:700;color:var(--text-primary);}
+    .logo-sub{font-size:10px;color:var(--text-muted);letter-spacing:.04em;}
+    .nav-section{padding:20px 12px;flex:1;overflow-y:auto;}
+    .nav-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--text-muted);padding:0 12px;margin-bottom:8px;margin-top:8px;}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--r-md);cursor:pointer;color:var(--text-secondary);font-size:13.5px;font-weight:500;margin-bottom:2px;text-decoration:none;transition:var(--tr);position:relative;}
+    .nav-item:hover{background:var(--bg-subtle);color:var(--text-primary);}
+    .nav-item.active{background:var(--accent-light);color:var(--accent);font-weight:600;}
+    .nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--accent);border-radius:0 var(--r-full) var(--r-full) 0;}
+    .nav-icon{font-size:16px;display:flex;align-items:center;justify-content:center;width:20px;flex-shrink:0;}
+    .nav-badge{margin-left:auto;background:var(--accent-light);color:var(--accent);font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--r-full);min-width:24px;text-align:center;}
+    .sidebar-footer{padding:16px;border-top:1px solid var(--border);}
+    .system-status{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--bg-subtle);border-radius:var(--r-md);font-size:12px;border:1px solid var(--border);}
+    .status-dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 0 3px rgba(52,196,142,.20);animation:pulse-dot 2.5s ease infinite;flex-shrink:0;}
+    @keyframes pulse-dot{0%,100%{box-shadow:0 0 0 3px rgba(52,196,142,.20);}50%{box-shadow:0 0 0 5px rgba(52,196,142,.10);}}
+    .status-text{display:flex;flex-direction:column;gap:1px;}
+    .status-label{font-weight:600;color:var(--text-secondary);}
+    .status-sub{color:var(--text-muted);font-size:10px;}
+
+    /* ── Main Content ── */
+    .main-content{margin-left:var(--sidebar-width);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+
+    /* ── Header ── */
+    .top-header{height:var(--header-height);background:var(--bg-surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 36px;position:sticky;top:0;z-index:50;box-shadow:var(--shadow-xs);}
+    .header-left{display:flex;flex-direction:column;gap:1px;}
+    .page-title{font-size:18px;font-weight:700;color:var(--text-primary);line-height:1.2;}
+    .page-subtitle{font-size:12px;color:var(--text-muted);}
+    .header-right{display:flex;align-items:center;gap:12px;}
+    .header-search{display:flex;align-items:center;gap:10px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--r-full);padding:8px 16px;min-width:240px;transition:var(--tr);}
+    .header-search:focus-within{border-color:var(--border-focus);background:var(--bg-surface);box-shadow:var(--shadow-focus);}
+    .search-input{background:none;border:none;outline:none;color:var(--text-primary);font-size:13px;width:100%;font-family:inherit;}
+    .search-input::placeholder{color:var(--text-muted);}
+    .btn-icon{width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--r-md);cursor:pointer;color:var(--text-secondary);transition:var(--tr);font-size:15px;}
+    .btn-icon:hover{border-color:var(--border-strong);color:var(--text-primary);background:var(--bg-surface);box-shadow:var(--shadow-xs);}
+    .user-avatar{width:38px;height:38px;background:var(--accent-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--accent);border:2px solid var(--accent-muted);transition:background .3s var(--ease),color .3s var(--ease);cursor:default;}
+
+    /* ── Page Content ── */
+    .page-content{padding:36px 40px;flex:1;}
+    .page-view{display:none;animation:fadeIn .2s var(--ease);}
+    .page-view.active{display:block;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+    /* ═══════════════════════════════════════════════════════════════
+       CARDS
+    ═══════════════════════════════════════════════════════════════ */
+    .card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow-sm);margin-bottom:24px;transition:box-shadow var(--dur) var(--ease);overflow:hidden;}
+    .card:hover{box-shadow:var(--shadow-md);}
+    .card-header{padding:22px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg-surface);}
+    .card-body{padding:24px 28px;}
+    .card-title{font-size:15px;font-weight:600;color:var(--text-primary);line-height:1.3;}
+    .card-subtitle{font-size:12px;color:var(--text-muted);margin-top:3px;}
+
+    /* ═══════════════════════════════════════════════════════════════
+       KPI STATS
+    ═══════════════════════════════════════════════════════════════ */
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:28px;}
+    .stat-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px;box-shadow:var(--shadow-sm);transition:var(--tr);position:relative;overflow:hidden;}
+    .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--green));opacity:0;transition:opacity var(--dur) var(--ease);}
+    .stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+    .stat-card:hover::before{opacity:1;}
+    .stat-icon{font-size:22px;margin-bottom:14px;}
+    .stat-value{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em;}
+    .stat-label{font-size:13px;color:var(--text-secondary);font-weight:500;margin-top:4px;}
+    .stat-sublabel{font-size:11px;color:var(--text-muted);margin-top:2px;}
+
+    /* ═══════════════════════════════════════════════════════════════
+       DASHBOARD
+    ═══════════════════════════════════════════════════════════════ */
+    .dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+    .severity-bars{display:flex;flex-direction:column;gap:18px;}
+    .severity-bar-item{display:flex;flex-direction:column;gap:7px;}
+    .severity-bar-header{display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+    .severity-bar-label{font-weight:500;color:var(--text-secondary);}
+    .severity-bar-count{font-weight:700;color:var(--text-primary);}
+    .bar-track{height:7px;background:var(--bg-muted);border-radius:var(--r-full);overflow:hidden;}
+    .bar-fill{height:100%;border-radius:var(--r-full);transition:width 1s cubic-bezier(.4,0,.2,1);}
+    .bar-fill.mild{background:linear-gradient(90deg,#34c48e,#2ab380);}
+    .bar-fill.moderate{background:linear-gradient(90deg,#f5a623,#e8941a);}
+    .bar-fill.severe{background:linear-gradient(90deg,#ec4899,#d94090);}
+    .bar-fill.critical{background:linear-gradient(90deg,#e8435a,#d43650);}
+
+    /* ═══════════════════════════════════════════════════════════════
+       TABLES
+    ═══════════════════════════════════════════════════════════════ */
+    .table-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+    .table-search{display:flex;align-items:center;gap:10px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--r-full);padding:9px 16px;flex:1;max-width:360px;transition:var(--tr);}
+    .table-search:focus-within{border-color:var(--border-focus);background:var(--bg-surface);box-shadow:var(--shadow-focus);}
+    .table-search input{background:none;border:none;outline:none;color:var(--text-primary);font-size:13px;width:100%;font-family:inherit;}
+    .data-table-wrapper{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-xs);}
+    .data-table{width:100%;border-collapse:collapse;background:var(--bg-surface);}
+    .data-table th{background:var(--bg-subtle);text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);padding:14px 20px;border-bottom:1px solid var(--border);white-space:nowrap;}
+    .data-table td{padding:15px 20px;font-size:13.5px;color:var(--text-primary);border-bottom:1px solid var(--border);vertical-align:middle;}
+    .data-table tbody tr{transition:background var(--dur) var(--ease);}
+    .data-table tbody tr.clickable-row:hover{background:var(--bg-subtle);cursor:pointer;}
+    .data-table tbody tr:last-child td{border-bottom:none;}
+    .table-footer{padding-top:16px;text-align:right;}
+
+    /* ═══════════════════════════════════════════════════════════════
+       BUTTONS
+    ═══════════════════════════════════════════════════════════════ */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:var(--r-md);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-secondary);text-decoration:none;font-family:inherit;transition:var(--tr);white-space:nowrap;line-height:1;}
+    .btn:hover{background:var(--bg-subtle);color:var(--text-primary);border-color:var(--border-strong);box-shadow:var(--shadow-xs);}
+    .btn-primary{background:var(--accent);color:white;border:none;box-shadow:0 2px 8px rgba(47,184,164,.25);}
+    .btn-primary:hover{background:var(--accent-hover);color:white;box-shadow:0 4px 14px rgba(47,184,164,.35);transform:translateY(-1px);}
+    .btn-secondary{background:var(--bg-subtle);color:var(--text-secondary);border-color:var(--border);}
+    .btn-secondary:hover{background:var(--bg-muted);color:var(--text-primary);border-color:var(--border-strong);}
+    .btn-danger{color:var(--red);border-color:var(--border);}
+    .btn-danger:hover{background:var(--red-bg);border-color:#f8b4be;color:var(--red);}
+    .btn-sm{padding:6px 12px;font-size:12px;border-radius:var(--r-sm);}
+
+    /* ═══════════════════════════════════════════════════════════════
+       BADGES
+    ═══════════════════════════════════════════════════════════════ */
+    .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:var(--r-full);font-size:11px;font-weight:600;letter-spacing:.02em;}
+    .badge-mild{background:var(--green-bg);color:#1a9e6a;}
+    .badge-moderate{background:var(--amber-bg);color:#c47d0a;}
+    .badge-severe{background:var(--pink-bg);color:#be185d;}
+    .badge-critical{background:var(--red-bg);color:#c0162b;}
+    .badge-male{background:var(--blue-bg);color:#1e6fc8;}
+    .badge-female{background:var(--pink-bg);color:#be185d;}
+    .badge-spec{background:var(--bg-muted);color:var(--text-secondary);border:1px solid var(--border);}
+
+    /* ═══════════════════════════════════════════════════════════════
+       AVATAR / NAME CELL
+    ═══════════════════════════════════════════════════════════════ */
+    .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent-light),var(--accent-muted));border:1.5px solid var(--accent-muted);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0;}
+    .name-cell{display:flex;align-items:center;gap:12px;}
+    .name-meta{display:flex;flex-direction:column;gap:2px;}
+    .name-primary{font-size:13.5px;font-weight:600;color:var(--text-primary);}
+    .name-secondary{font-size:11px;color:var(--text-muted);}
+    .action-btns{display:flex;gap:6px;align-items:center;}
+
+    /* ── Filters ── */
+    .filter-group{display:flex;gap:8px;flex-wrap:wrap;}
+    .filter-select{background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 12px;color:var(--text-secondary);font-size:13px;font-family:inherit;outline:none;cursor:pointer;transition:var(--tr);}
+    .filter-select:focus{border-color:var(--border-focus);box-shadow:var(--shadow-focus);background:var(--bg-surface);}
+
+    /* ═══════════════════════════════════════════════════════════════
+       MODAL
+    ═══════════════════════════════════════════════════════════════ */
+    .modal-overlay{position:fixed;inset:0;background:rgba(15,25,45,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:opacity var(--dur) var(--ease),visibility var(--dur) var(--ease);}
+    .modal-overlay.open{opacity:1;visibility:visible;}
+    .modal{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-2xl);width:100%;max-width:500px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-xl);transform:translateY(16px) scale(.98);transition:transform var(--dur) var(--ease);}
+    .modal-overlay.open .modal{transform:translateY(0) scale(1);}
+    .modal-header{padding:22px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+    .modal-title{font-size:15px;font-weight:700;color:var(--text-primary);}
+    .modal-close{background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--text-muted);transition:var(--tr);line-height:1;}
+    .modal-close:hover{color:var(--red);background:var(--red-bg);border-color:#f8b4be;}
+    .modal-body{padding:24px 28px;}
+    .modal-footer{padding:0 28px 24px;display:flex;gap:10px;justify-content:flex-end;}
+
+    /* ═══════════════════════════════════════════════════════════════
+       FORMS
+    ═══════════════════════════════════════════════════════════════ */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+    .form-group{display:flex;flex-direction:column;gap:7px;}
+    .form-group.full{grid-column:1/-1;}
+    .form-label{font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em;}
+    .form-control{background:var(--bg-subtle);border:1.5px solid var(--border);border-radius:var(--r-md);padding:10px 14px;color:var(--text-primary);font-size:13.5px;font-family:inherit;outline:none;width:100%;transition:var(--tr);}
+    .form-control:focus{border-color:var(--border-focus);background:var(--bg-surface);box-shadow:var(--shadow-focus);}
+    .form-control::placeholder{color:var(--text-muted);}
+    textarea.form-control{resize:vertical;line-height:1.6;}
+
+    /* ═══════════════════════════════════════════════════════════════
+       EMPTY / LOADING
+    ═══════════════════════════════════════════════════════════════ */
+    .empty-state{text-align:center;padding:48px 24px;color:var(--text-muted);}
+    .loading-spinner{display:flex;align-items:center;justify-content:center;padding:44px;}
+    .spinner{width:26px;height:26px;border:2.5px solid var(--bg-muted);border-top-color:var(--accent);border-radius:50%;animation:spin .75s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    /* ═══════════════════════════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════════════════════════ */
+    .toast-container{position:fixed;bottom:28px;right:28px;z-index:300;display:flex;flex-direction:column;gap:10px;}
+    .toast{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:13px 20px;font-size:13px;font-weight:500;box-shadow:var(--shadow-xl);display:flex;align-items:center;gap:12px;animation:slideInRight .22s var(--ease) forwards;max-width:340px;}
+    .toast.success{border-left:4px solid var(--green);}
+    .toast.error{border-left:4px solid var(--red);}
+    .toast.info{border-left:4px solid var(--accent);}
+    @keyframes slideInRight{from{transform:translateX(110%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+    /* ═══════════════════════════════════════════════════════════════
+       ACTIVITY LIST
+    ═══════════════════════════════════════════════════════════════ */
+    .activity-list{display:flex;flex-direction:column;}
+    .activity-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);}
+    .activity-item:last-child{border-bottom:none;}
+    .activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+    .activity-meta{display:flex;flex-direction:column;gap:2px;}
+    .activity-text{font-size:13px;font-weight:500;color:var(--text-primary);}
+    .activity-time{font-size:11px;color:var(--text-muted);}
+
+    /* ═══════════════════════════════════════════════════════════════
+       ICD BADGE / DIVIDER
+    ═══════════════════════════════════════════════════════════════ */
+    .icd-badge{font-family:'SF Mono','Fira Code',monospace;background:var(--bg-muted);color:var(--accent);border:1px solid var(--accent-muted);padding:3px 8px;border-radius:var(--r-sm);font-weight:700;font-size:11px;letter-spacing:.04em;}
+    .divider{height:1px;background:var(--border);margin:20px 0;}
+
+    /* ═══════════════════════════════════════════════════════════════
+       PATIENT PROFILE
+    ═══════════════════════════════════════════════════════════════ */
+    .profile-layout{display:grid;grid-template-columns:310px 1fr;gap:24px;align-items:start;}
+    .profile-sidebar{display:flex;flex-direction:column;gap:20px;}
+    .profile-avatar-wrapper{display:flex;flex-direction:column;align-items:center;padding:8px 0 16px;gap:6px;}
+    .profile-avatar{width:80px;height:80px;border-radius:50%;font-size:26px;font-weight:800;color:white;background:linear-gradient(135deg,var(--accent) 0%,#1a9e8c 100%);display:flex;align-items:center;justify-content:center;margin-bottom:10px;box-shadow:0 8px 24px rgba(47,184,164,.25);}
+    .profile-name{font-size:17px;font-weight:700;text-align:center;color:var(--text-primary);}
+    .profile-role{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;}
+    .info-list{display:flex;flex-direction:column;gap:0;}
+    .info-item{display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;padding:10px 0;border-bottom:1px solid var(--border);gap:12px;line-height:1.5;}
+    .info-item:last-child{border-bottom:none;}
+    .info-label{color:var(--text-muted);font-size:12px;flex-shrink:0;}
+    .info-value{text-align:right;font-weight:500;color:var(--text-primary);}
+    .doctor-profile-brief{display:flex;flex-direction:column;gap:8px;}
+    .doctor-profile-brief .name-primary{font-size:14px;font-weight:600;}
+    .stats-mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:0;}
+    .stat-mini-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow-sm);transition:var(--tr);text-align:center;}
+    .stat-mini-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+    .stat-mini-label{font-size:10px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em;display:block;}
+    .stat-mini-value{font-size:24px;font-weight:800;margin-top:6px;display:block;color:var(--text-primary);}
+
+    /* ═══════════════════════════════════════════════════════════════
+       RBAC — ROLE SWITCHER
+    ═══════════════════════════════════════════════════════════════ */
+    .role-switcher{position:relative;user-select:none;}
+    .role-current{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 9px;background:var(--bg-subtle);border:1.5px solid var(--border);border-radius:var(--r-full);cursor:pointer;transition:var(--tr);min-width:188px;}
+    .role-current:hover{border-color:var(--border-focus);background:var(--bg-surface);box-shadow:var(--shadow-focus);}
+    .role-icon-badge{width:28px;height:28px;border-radius:var(--r-full);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;transition:var(--tr);}
+    .role-text{display:flex;flex-direction:column;flex:1;min-width:0;}
+    .role-name{font-size:12px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .role-desc-tiny{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;}
+    .role-chevron{font-size:10px;color:var(--text-muted);transition:transform .2s var(--ease);flex-shrink:0;}
+    .role-dropdown{position:absolute;top:calc(100% + 10px);right:0;width:310px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow-xl);z-index:500;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .18s var(--ease),transform .18s var(--ease),visibility .18s;}
+    .role-dropdown.open{opacity:1;visibility:visible;transform:translateY(0);}
+    .role-option{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;transition:var(--tr);border-bottom:1px solid var(--border);position:relative;}
+    .role-option:last-child{border-bottom:none;}
+    .role-option:hover{background:var(--bg-subtle);}
+    .role-option.active{background:var(--accent-light);}
+    .role-opt-icon{width:40px;height:40px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+    .role-opt-text{display:flex;flex-direction:column;flex:1;min-width:0;}
+    .role-opt-name{font-size:13px;font-weight:600;color:var(--text-primary);}
+    .role-opt-desc{font-size:11px;color:var(--text-muted);margin-top:2px;line-height:1.4;}
+    .role-check{font-size:14px;color:var(--accent);font-weight:700;}
+
+    /* ── Access Denied ── */
+    .access-denied-wrapper{display:flex;align-items:center;justify-content:center;min-height:50vh;padding:48px;}
+    .access-denied-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-2xl);box-shadow:var(--shadow-md);padding:56px 48px;max-width:440px;width:100%;text-align:center;}
+    .access-denied-icon{font-size:52px;margin-bottom:20px;}
+    .access-denied-title{font-size:21px;font-weight:800;color:var(--text-primary);margin-bottom:12px;}
+    .access-denied-msg{font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:28px;}
+    .access-denied-inline{display:flex;align-items:center;justify-content:center;gap:14px;padding:32px 24px;color:var(--text-secondary);font-size:14px;}
+    .access-denied-inline .ad-icon{font-size:26px;}
+
+    /* ═══════════════════════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════════════════════ */
+    @media(max-width:1200px){.stats-grid{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:1024px){.dashboard-grid{grid-template-columns:1fr;}.profile-layout{grid-template-columns:1fr;}.stats-mini-grid{grid-template-columns:repeat(3,1fr);}}
+    @media(max-width:768px){:root{--sidebar-width:0px;--header-height:60px;}.sidebar{display:none;}.main-content{margin-left:0;}.stats-grid{grid-template-columns:1fr;}.page-content{padding:20px 16px;}.top-header{padding:0 20px;}.card-header{padding:16px 18px;}.card-body{padding:16px 18px;}}
+  </style>
 </head>
 <body>
 
 <div class="app-wrapper">
 
-  <!-- ─── Sidebar ─────────────────────────────────────────────────────────── -->
+  <!-- ─── Sidebar ─────────────────────────────────────────────────────── -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
       <a class="logo-icon" href="#">
@@ -30,26 +364,21 @@
         <span class="nav-icon">📊</span>
         <span>Панель</span>
       </div>
-
       <div class="nav-item" data-page="doctors" id="nav-doctors">
         <span class="nav-icon">🩺</span>
         <span>Врачи</span>
         <span class="nav-badge" id="badge-doctors">—</span>
       </div>
-
       <div class="nav-item" data-page="patients" id="nav-patients">
         <span class="nav-icon">👥</span>
         <span>Пациенты</span>
         <span class="nav-badge" id="badge-patients">—</span>
       </div>
-
       <div class="nav-item" data-page="diagnoses" id="nav-diagnoses">
         <span class="nav-icon">📋</span>
         <span>Диагнозы</span>
         <span class="nav-badge" id="badge-diagnoses">—</span>
       </div>
-
-      <!-- Скрытый пункт навигации профиля, отображается только при открытии профиля -->
       <div class="nav-item" data-page="patient-profile" id="nav-patient-profile" style="display:none">
         <span class="nav-icon">👤</span>
         <span id="nav-profile-name">Профиль</span>
@@ -59,25 +388,22 @@
     <div class="sidebar-footer">
       <div class="system-status">
         <div class="status-dot"></div>
-          <div class="status-text">
-            <span class="status-label">Система активна</span>
-            <span class="status-sub" id="api-host-label">API: загрузка...</span>
-          </div>
+        <div class="status-text">
+          <span class="status-label">Система активна</span>
+          <span class="status-sub" id="api-host-label">localStorage</span>
+        </div>
       </div>
     </div>
   </aside>
 
-  <!-- ─── Main ─────────────────────────────────────────────────────────────── -->
+  <!-- ─── Main ─────────────────────────────────────────────────────────── -->
   <div class="main-content">
 
     <!-- Header -->
     <header class="top-header">
       <div class="header-left">
-        <!-- Кнопка возврата для страницы профиля -->
         <div id="header-breadcrumb" style="display:none;align-items:center;gap:8px;margin-bottom:2px">
-          <button onclick="navigate('patients')" style="background:none;border:none;color:var(--text-secondary);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;padding:0;font-family:inherit">
-            ← Пациенты
-          </button>
+          <button onclick="navigate('patients')" style="background:none;border:none;color:var(--text-secondary);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;padding:0;font-family:inherit">← Пациенты</button>
         </div>
         <h1 class="page-title" id="header-title">Панель управления</h1>
         <p class="page-subtitle" id="header-subtitle">Обзор системы Care Track Clinic</p>
@@ -95,7 +421,7 @@
     <!-- Page Content -->
     <main class="page-content">
 
-      <!-- ─── Dashboard Page ─────────────────────────────────────────────── -->
+      <!-- ─── Dashboard ──────────────────────────────────────────────── -->
       <div class="page-view active" id="page-dashboard">
         <div class="stats-grid" id="stats-grid">
           <div class="stat-card">
@@ -187,7 +513,7 @@
         </div>
       </div>
 
-      <!-- ─── Doctors Page ───────────────────────────────────────────────── -->
+      <!-- ─── Doctors ─────────────────────────────────────────────────── -->
       <div class="page-view" id="page-doctors">
         <div class="card">
           <div class="card-header">
@@ -204,25 +530,16 @@
                 <input type="text" id="search-doctors" placeholder="Поиск по имени, специализации..." />
               </div>
               <div class="filter-group">
-                <select class="filter-select" id="filter-doctor-dept">
-                  <option value="">Все отделения</option>
-                </select>
-                <select class="filter-select" id="filter-doctor-spec">
-                  <option value="">Все специализации</option>
-                </select>
+                <select class="filter-select" id="filter-doctor-dept"><option value="">Все отделения</option></select>
+                <select class="filter-select" id="filter-doctor-spec"><option value="">Все специализации</option></select>
               </div>
             </div>
             <div class="data-table-wrapper">
               <table class="data-table" id="doctors-table">
                 <thead>
                   <tr>
-                    <th>Врач</th>
-                    <th>Специализация</th>
-                    <th>Отделение</th>
-                    <th>Телефон</th>
-                    <th>Email</th>
-                    <th>Пациентов</th>
-                    <th>Действия</th>
+                    <th>Врач</th><th>Специализация</th><th>Отделение</th>
+                    <th>Телефон</th><th>Email</th><th>Пациентов</th><th>Действия</th>
                   </tr>
                 </thead>
                 <tbody id="doctors-tbody">
@@ -235,7 +552,7 @@
         </div>
       </div>
 
-      <!-- ─── Patients Page ─────────────────────────────────────────────── -->
+      <!-- ─── Patients ─────────────────────────────────────────────────── -->
       <div class="page-view" id="page-patients">
         <div class="card">
           <div class="card-header">
@@ -264,22 +581,15 @@
                   <option value="AB+">AB+</option><option value="AB-">AB-</option>
                   <option value="O+">O+</option><option value="O-">O-</option>
                 </select>
-                <select class="filter-select" id="filter-patient-doctor">
-                  <option value="">Все врачи</option>
-                </select>
+                <select class="filter-select" id="filter-patient-doctor"><option value="">Все врачи</option></select>
               </div>
             </div>
             <div class="data-table-wrapper">
               <table class="data-table" id="patients-table">
                 <thead>
                   <tr>
-                    <th>Пациент</th>
-                    <th>Пол</th>
-                    <th>Дата рождения</th>
-                    <th>Группа крови</th>
-                    <th>Телефон</th>
-                    <th>Лечащий врач</th>
-                    <th>Действия</th>
+                    <th>Пациент</th><th>Пол</th><th>Дата рождения</th>
+                    <th>Группа крови</th><th>Телефон</th><th>Лечащий врач</th><th>Действия</th>
                   </tr>
                 </thead>
                 <tbody id="patients-tbody">
@@ -292,7 +602,7 @@
         </div>
       </div>
 
-      <!-- ─── Diagnoses Page ────────────────────────────────────────────── -->
+      <!-- ─── Diagnoses ─────────────────────────────────────────────────── -->
       <div class="page-view" id="page-diagnoses">
         <div class="card">
           <div class="card-header">
@@ -316,22 +626,15 @@
                   <option value="severe">Тяжёлая</option>
                   <option value="critical">Критическая</option>
                 </select>
-                <select class="filter-select" id="filter-diagnosis-patient">
-                  <option value="">Все пациенты</option>
-                </select>
+                <select class="filter-select" id="filter-diagnosis-patient"><option value="">Все пациенты</option></select>
               </div>
             </div>
             <div class="data-table-wrapper">
               <table class="data-table" id="diagnoses-table">
                 <thead>
                   <tr>
-                    <th>Код МКБ</th>
-                    <th>Описание</th>
-                    <th>Тяжесть</th>
-                    <th>Пациент</th>
-                    <th>Дата</th>
-                    <th>Заметки</th>
-                    <th>Действия</th>
+                    <th>Код МКБ</th><th>Описание</th><th>Тяжесть</th>
+                    <th>Пациент</th><th>Дата</th><th>Заметки</th><th>Действия</th>
                   </tr>
                 </thead>
                 <tbody id="diagnoses-tbody">
@@ -344,7 +647,7 @@
         </div>
       </div>
 
-      <!-- ─── Patient Profile Page ──────────────────────────────────────── -->
+      <!-- ─── Patient Profile ─────────────────────────────────────────── -->
       <div class="page-view" id="page-patient-profile">
         <div id="profile-content">
           <div class="loading-spinner"><div class="spinner"></div></div>
@@ -355,7 +658,7 @@
   </div>
 </div>
 
-<!-- ─── Modals ──────────────────────────────────────────────────────────────── -->
+<!-- ─── Modal ─────────────────────────────────────────────────────────────── -->
 <div id="modal-overlay" class="modal-overlay">
   <div class="modal" id="modal-box">
     <div class="modal-header">
@@ -370,20 +673,1319 @@
 <!-- ─── Toast Container ────────────────────────────────────────────────────── -->
 <div class="toast-container" id="toast-container"></div>
 
-<!-- ─── Scripts ────────────────────────────────────────────────────────────── -->
-<script src="js/rbac.js"></script>
-<script src="js/api.js"></script>
-<script src="js/app.js"></script>
-<script src="js/dashboard.js"></script>
-<script src="js/doctors.js"></script>
-<script src="js/patients.js"></script>
-<script src="js/diagnoses.js"></script>
-<script src="js/patient_profile.js"></script>
-
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     JAVASCRIPT — DATABASE (localStorage)
+═══════════════════════════════════════════════════════════════════════════ -->
 <script>
-  // API host ko'rsatish
-  const _lbl = document.getElementById('api-host-label');
-  if (_lbl) _lbl.textContent = 'API: ' + window.location.hostname;
+// ═══════════════════════════════════════════════════════════════════════
+// DB — localStorage CRUD (replaces FastAPI backend)
+// ═══════════════════════════════════════════════════════════════════════
+const DB = (() => {
+  const KEY_DOCTORS   = 'mrms_doctors';
+  const KEY_PATIENTS  = 'mrms_patients';
+  const KEY_DIAGNOSES = 'mrms_diagnoses';
+  const KEY_SEQ       = 'mrms_seq';
+
+  // Auto-increment ID
+  function nextId(kind) {
+    const seq = JSON.parse(localStorage.getItem(KEY_SEQ) || '{}');
+    seq[kind] = (seq[kind] || 0) + 1;
+    localStorage.setItem(KEY_SEQ, JSON.stringify(seq));
+    return seq[kind];
+  }
+
+  function load(key)        { return JSON.parse(localStorage.getItem(key) || '[]'); }
+  function save(key, data)  { localStorage.setItem(key, JSON.stringify(data)); }
+
+  const DB = {
+    // ── Doctors ──────────────────────────────────────────────────────
+    getDoctors() {
+      const doctors   = load(KEY_DOCTORS);
+      const patients  = load(KEY_PATIENTS);
+      return doctors.map(d => ({
+        ...d,
+        patient_count: patients.filter(p => p.doctor_id === d.id).length
+      }));
+    },
+    getDoctor(id) {
+      return load(KEY_DOCTORS).find(d => d.id === id) || null;
+    },
+    createDoctor(data) {
+      const docs = load(KEY_DOCTORS);
+      const doc  = { ...data, id: nextId('doctors'), created_at: new Date().toISOString() };
+      docs.push(doc);
+      save(KEY_DOCTORS, docs);
+      return doc;
+    },
+    updateDoctor(id, data) {
+      const docs = load(KEY_DOCTORS);
+      const idx  = docs.findIndex(d => d.id === id);
+      if (idx < 0) return null;
+      docs[idx] = { ...docs[idx], ...data };
+      save(KEY_DOCTORS, docs);
+      return docs[idx];
+    },
+    deleteDoctor(id) {
+      const docs     = load(KEY_DOCTORS).filter(d => d.id !== id);
+      const patients = load(KEY_PATIENTS).filter(p => p.doctor_id !== id);
+      const diagIds  = load(KEY_PATIENTS).filter(p => p.doctor_id === id).map(p => p.id);
+      const diags    = load(KEY_DIAGNOSES).filter(d => !diagIds.includes(d.patient_id));
+      save(KEY_DOCTORS, docs);
+      save(KEY_PATIENTS, patients);
+      save(KEY_DIAGNOSES, diags);
+      return true;
+    },
+    getDoctorPatients(id) {
+      const pats = load(KEY_PATIENTS).filter(p => p.doctor_id === id);
+      const docs = load(KEY_DOCTORS);
+      return pats.map(p => ({
+        ...p,
+        doctor_name: docs.find(d => d.id === p.doctor_id)?.full_name || '—'
+      }));
+    },
+
+    // ── Patients ─────────────────────────────────────────────────────
+    getPatients() {
+      const pats = load(KEY_PATIENTS);
+      const docs = load(KEY_DOCTORS);
+      return pats.map(p => ({
+        ...p,
+        doctor_name: docs.find(d => d.id === p.doctor_id)?.full_name || '—'
+      }));
+    },
+    getPatient(id) {
+      const p = load(KEY_PATIENTS).find(p => p.id === id);
+      if (!p) return null;
+      const doc = load(KEY_DOCTORS).find(d => d.id === p.doctor_id);
+      return { ...p, doctor_name: doc?.full_name || '—' };
+    },
+    createPatient(data) {
+      const pats = load(KEY_PATIENTS);
+      const pat  = { ...data, id: nextId('patients'), created_at: new Date().toISOString() };
+      pats.push(pat);
+      save(KEY_PATIENTS, pats);
+      return pat;
+    },
+    updatePatient(id, data) {
+      const pats = load(KEY_PATIENTS);
+      const idx  = pats.findIndex(p => p.id === id);
+      if (idx < 0) return null;
+      pats[idx] = { ...pats[idx], ...data };
+      save(KEY_PATIENTS, pats);
+      return pats[idx];
+    },
+    deletePatient(id) {
+      save(KEY_PATIENTS,  load(KEY_PATIENTS).filter(p => p.id !== id));
+      save(KEY_DIAGNOSES, load(KEY_DIAGNOSES).filter(d => d.patient_id !== id));
+      return true;
+    },
+    getPatientDiagnoses(id) {
+      const diags = load(KEY_DIAGNOSES).filter(d => d.patient_id === id);
+      const pat   = load(KEY_PATIENTS).find(p => p.id === id);
+      return diags.map(d => ({ ...d, patient_name: pat?.full_name || '—' }));
+    },
+
+    // ── Diagnoses ────────────────────────────────────────────────────
+    getDiagnoses() {
+      const diags = load(KEY_DIAGNOSES);
+      const pats  = load(KEY_PATIENTS);
+      return diags.map(d => ({
+        ...d,
+        patient_name: pats.find(p => p.id === d.patient_id)?.full_name || '—'
+      }));
+    },
+    getDiagnosis(id) {
+      const d = load(KEY_DIAGNOSES).find(d => d.id === id);
+      if (!d) return null;
+      const pat = load(KEY_PATIENTS).find(p => p.id === d.patient_id);
+      return { ...d, patient_name: pat?.full_name || '—' };
+    },
+    createDiagnosis(data) {
+      const diags = load(KEY_DIAGNOSES);
+      const diag  = { ...data, id: nextId('diagnoses') };
+      diags.push(diag);
+      save(KEY_DIAGNOSES, diags);
+      return diag;
+    },
+    updateDiagnosis(id, data) {
+      const diags = load(KEY_DIAGNOSES);
+      const idx   = diags.findIndex(d => d.id === id);
+      if (idx < 0) return null;
+      diags[idx] = { ...diags[idx], ...data };
+      save(KEY_DIAGNOSES, diags);
+      return diags[idx];
+    },
+    deleteDiagnosis(id) {
+      save(KEY_DIAGNOSES, load(KEY_DIAGNOSES).filter(d => d.id !== id));
+      return true;
+    },
+
+    // ── Stats ─────────────────────────────────────────────────────────
+    getStats() {
+      const doctors   = load(KEY_DOCTORS);
+      const patients  = load(KEY_PATIENTS);
+      const diagnoses = load(KEY_DIAGNOSES);
+
+      const severity_breakdown = {};
+      diagnoses.forEach(d => {
+        severity_breakdown[d.severity] = (severity_breakdown[d.severity] || 0) + 1;
+      });
+
+      const specialization_breakdown = {};
+      doctors.forEach(d => {
+        specialization_breakdown[d.specialization] = (specialization_breakdown[d.specialization] || 0) + 1;
+      });
+
+      return {
+        total_doctors:   doctors.length,
+        total_patients:  patients.length,
+        total_diagnoses: diagnoses.length,
+        severity_breakdown,
+        specialization_breakdown
+      };
+    },
+
+    // ── Seed initial data ─────────────────────────────────────────────
+    seedIfEmpty() {
+      if (load(KEY_DOCTORS).length > 0) return;
+
+      const doctors = [
+        { id:1, full_name:'Алишер Рахматов',    specialization:'Кардиолог',      department:'Кардиологическое',      phone:'+998 90 111-22-33', email:'rahmatov@caretrack.uz',    created_at:'2024-01-10T08:00:00Z' },
+        { id:2, full_name:'Дилноза Юсупова',    specialization:'Невролог',        department:'Неврологическое',        phone:'+998 91 222-33-44', email:'yusupova@caretrack.uz',     created_at:'2024-01-15T08:00:00Z' },
+        { id:3, full_name:'Бахтиёр Каримов',    specialization:'Хирург',          department:'Хирургическое',          phone:'+998 93 333-44-55', email:'karimov@caretrack.uz',      created_at:'2024-02-01T08:00:00Z' },
+        { id:4, full_name:'Нилуфар Хасанова',   specialization:'Педиатр',         department:'Педиатрическое',         phone:'+998 94 444-55-66', email:'khasanova@caretrack.uz',    created_at:'2024-02-10T08:00:00Z' },
+        { id:5, full_name:'Отабек Мирзаев',     specialization:'Терапевт',        department:'Терапевтическое',        phone:'+998 95 555-66-77', email:'mirzaev@caretrack.uz',      created_at:'2024-03-01T08:00:00Z' },
+        { id:6, full_name:'Зулфия Сайдуллаева', specialization:'Эндокринолог',    department:'Эндокринологическое',    phone:'+998 97 666-77-88', email:'saydullayeva@caretrack.uz', created_at:'2024-03-15T08:00:00Z' },
+        { id:7, full_name:'Камол Турсунов',     specialization:'Ортопед',         department:'Ортопедическое',         phone:'+998 98 777-88-99', email:'tursunov@caretrack.uz',     created_at:'2024-04-01T08:00:00Z' },
+        { id:8, full_name:'Малика Ниёзова',     specialization:'Офтальмолог',     department:'Офтальмологическое',     phone:'+998 99 888-99-00', email:'niyozova@caretrack.uz',     created_at:'2024-04-10T08:00:00Z' },
+        { id:9, full_name:'Санжар Кодиров',     specialization:'Пульмонолог',     department:'Пульмонологическое',     phone:'+998 90 999-00-11', email:'kodirov@caretrack.uz',      created_at:'2024-05-01T08:00:00Z' },
+        { id:10,full_name:'Гулнора Тоширова',   specialization:'Дерматолог',      department:'Дерматологическое',      phone:'+998 91 000-11-22', email:'toshirova@caretrack.uz',    created_at:'2024-05-10T08:00:00Z' },
+      ];
+
+      const patients = [
+        { id:1,  full_name:'Акбар Солиев',      birth_date:'1985-03-15', gender:'male',   phone:'+998 90 100-10-10', email:'soliеv@mail.ru',    address:'Ташкент, ул. Навои 12',       blood_type:'A+',  doctor_id:1,  created_at:'2024-01-20T10:00:00Z' },
+        { id:2,  full_name:'Наргиза Умарова',   birth_date:'1992-07-22', gender:'female', phone:'+998 91 200-20-20', email:'umarova@mail.ru',   address:'Самарканд, ул. Регистан 5',   blood_type:'B+',  doctor_id:2,  created_at:'2024-01-25T10:00:00Z' },
+        { id:3,  full_name:'Жасур Ниматов',     birth_date:'1978-11-08', gender:'male',   phone:'+998 93 300-30-30', email:'nimatov@gmail.com', address:'Бухара, ул. Амира Темура 8',  blood_type:'O-',  doctor_id:3,  created_at:'2024-02-05T10:00:00Z' },
+        { id:4,  full_name:'Феруза Рустамова',  birth_date:'2001-05-30', gender:'female', phone:'+998 94 400-40-40', email:'rustamova@list.ru', address:'Фергана, ул. Маданият 3',     blood_type:'AB+', doctor_id:4,  created_at:'2024-02-15T10:00:00Z' },
+        { id:5,  full_name:'Ботир Холматов',    birth_date:'1965-09-14', gender:'male',   phone:'+998 95 500-50-50', email:'xolmatov@mail.uz',  address:'Андижан, пр. Бобур 22',       blood_type:'A-',  doctor_id:5,  created_at:'2024-03-02T10:00:00Z' },
+        { id:6,  full_name:'Мухаббат Саидова',  birth_date:'1988-12-01', gender:'female', phone:'+998 97 600-60-60', email:'saidova@yandex.ru', address:'Наманган, ул. Ислом 7',       blood_type:'B-',  doctor_id:1,  created_at:'2024-03-10T10:00:00Z' },
+        { id:7,  full_name:'Санжар Эшматов',    birth_date:'1995-04-18', gender:'male',   phone:'+998 98 700-70-70', email:'eshmatov@bk.ru',    address:'Карши, ул. Мустакиллик 15',   blood_type:'O+',  doctor_id:2,  created_at:'2024-03-20T10:00:00Z' },
+        { id:8,  full_name:'Дилоро Бегматова',  birth_date:'1973-08-25', gender:'female', phone:'+998 99 800-80-80', email:'begmatova@mail.ru', address:'Термез, ул. Дружба 4',        blood_type:'AB-', doctor_id:6,  created_at:'2024-04-05T10:00:00Z' },
+        { id:9,  full_name:'Хуршид Қодиров',    birth_date:'1959-01-07', gender:'male',   phone:'+998 90 900-90-90', email:'qodirov@mail.uz',   address:'Джизак, ул. Янгиобод 9',      blood_type:'A+',  doctor_id:7,  created_at:'2024-04-15T10:00:00Z' },
+        { id:10, full_name:'Озода Турдиева',    birth_date:'2005-06-12', gender:'female', phone:'+998 91 010-10-10', email:'turdiyeva@list.ru', address:'Гулистан, ул. Навоий 18',     blood_type:'B+',  doctor_id:8,  created_at:'2024-05-02T10:00:00Z' },
+        { id:11, full_name:'Мирзо Исмоилов',   birth_date:'1982-02-28', gender:'male',   phone:'+998 93 020-20-20', email:'ismoilov@gmail.com',address:'Ташкент, ул. Чилонзор 55',    blood_type:'O+',  doctor_id:9,  created_at:'2024-05-10T10:00:00Z' },
+        { id:12, full_name:'Гулноза Мамедова',  birth_date:'1999-10-16', gender:'female', phone:'+998 94 030-30-30', email:'mamedova@mail.ru',  address:'Ташкент, пр. Амира Темура 3', blood_type:'AB+', doctor_id:10, created_at:'2024-05-20T10:00:00Z' },
+        { id:13, full_name:'Расул Сулаймонов',  birth_date:'1971-07-03', gender:'male',   phone:'+998 95 040-40-40', email:'sulaymonov@bk.ru',  address:'Самарканд, ул. Ошёни 11',     blood_type:'A-',  doctor_id:3,  created_at:'2024-06-01T10:00:00Z' },
+        { id:14, full_name:'Барно Юлдашева',    birth_date:'1987-03-22', gender:'female', phone:'+998 97 050-50-50', email:'yuldasheva@mail.uz',address:'Ташкент, ул. Беруний 7',      blood_type:'B-',  doctor_id:4,  created_at:'2024-06-10T10:00:00Z' },
+        { id:15, full_name:'Шерзод Ахмедов',   birth_date:'1993-11-30', gender:'male',   phone:'+998 98 060-60-60', email:'axmedov@yandex.ru', address:'Фергана, ул. Мустакиллик 28', blood_type:'O-',  doctor_id:5,  created_at:'2024-06-20T10:00:00Z' },
+      ];
+
+      const diagnoses = [
+        { id:1,  icd_code:'I10',   description:'Эссенциальная гипертензия',             severity:'moderate', patient_id:1,  diagnosed_at:'2024-01-25', notes:'Принимает антигипертензивные препараты' },
+        { id:2,  icd_code:'I21.0', description:'Острый трансмуральный инфаркт',         severity:'critical', patient_id:1,  diagnosed_at:'2024-02-10', notes:'Срочная госпитализация' },
+        { id:3,  icd_code:'G43',   description:'Мигрень',                               severity:'mild',     patient_id:2,  diagnosed_at:'2024-01-28', notes:'Хроническая форма' },
+        { id:4,  icd_code:'G35',   description:'Рассеянный склероз',                    severity:'severe',   patient_id:2,  diagnosed_at:'2024-02-20', notes:'Стационарное лечение' },
+        { id:5,  icd_code:'K35',   description:'Острый аппендицит',                     severity:'critical', patient_id:3,  diagnosed_at:'2024-02-08', notes:'Экстренная операция' },
+        { id:6,  icd_code:'K80',   description:'Желчнокаменная болезнь',                severity:'moderate', patient_id:3,  diagnosed_at:'2024-03-15', notes:'Плановое хирургическое лечение' },
+        { id:7,  icd_code:'J18.1', description:'Долевая пневмония',                     severity:'severe',   patient_id:4,  diagnosed_at:'2024-02-18', notes:'Антибактериальная терапия' },
+        { id:8,  icd_code:'J06',   description:'Острая инфекция верхних дыхательных',  severity:'mild',     patient_id:4,  diagnosed_at:'2024-03-25', notes:'Симптоматическое лечение' },
+        { id:9,  icd_code:'E11',   description:'Сахарный диабет 2 типа',                severity:'moderate', patient_id:5,  diagnosed_at:'2024-03-05', notes:'Контроль уровня сахара' },
+        { id:10, icd_code:'M16',   description:'Коксартроз',                            severity:'moderate', patient_id:5,  diagnosed_at:'2024-04-01', notes:'Физиотерапия' },
+        { id:11, icd_code:'E03',   description:'Гипотиреоз',                            severity:'mild',     patient_id:6,  diagnosed_at:'2024-03-12', notes:'Заместительная терапия' },
+        { id:12, icd_code:'N18',   description:'Хроническая болезнь почек',             severity:'severe',   patient_id:6,  diagnosed_at:'2024-04-08', notes:'Нефрологическое наблюдение' },
+        { id:13, icd_code:'F32',   description:'Депрессивный эпизод',                   severity:'moderate', patient_id:7,  diagnosed_at:'2024-03-22', notes:'Психотерапия и медикаменты' },
+        { id:14, icd_code:'M54.5', description:'Боль в нижней части спины',             severity:'mild',     patient_id:7,  diagnosed_at:'2024-04-15', notes:'Физиотерапия, ЛФК' },
+        { id:15, icd_code:'C50',   description:'Злокачественное новообразование молочной железы', severity:'critical', patient_id:8, diagnosed_at:'2024-04-06', notes:'Онкологическое лечение' },
+        { id:16, icd_code:'H26',   description:'Катаракта',                             severity:'moderate', patient_id:9,  diagnosed_at:'2024-04-18', notes:'Плановая операция' },
+        { id:17, icd_code:'H35',   description:'Дегенерация сетчатки',                  severity:'severe',   patient_id:9,  diagnosed_at:'2024-05-02', notes:'Лазерная коагуляция' },
+        { id:18, icd_code:'J45',   description:'Бронхиальная астма',                    severity:'moderate', patient_id:10, diagnosed_at:'2024-05-05', notes:'Ингаляционные препараты' },
+        { id:19, icd_code:'L20',   description:'Атопический дерматит',                  severity:'mild',     patient_id:10, diagnosed_at:'2024-05-18', notes:'Кортикостероидная мазь' },
+        { id:20, icd_code:'J44',   description:'ХОБЛ',                                  severity:'severe',   patient_id:11, diagnosed_at:'2024-05-12', notes:'Бронходилататоры' },
+        { id:21, icd_code:'I48',   description:'Фибрилляция предсердий',                severity:'critical', patient_id:11, diagnosed_at:'2024-05-25', notes:'Антикоагулянты' },
+        { id:22, icd_code:'L40',   description:'Псориаз',                               severity:'moderate', patient_id:12, diagnosed_at:'2024-05-22', notes:'Дерматологическое лечение' },
+        { id:23, icd_code:'M05',   description:'Серопозитивный ревматоидный артрит',    severity:'severe',   patient_id:13, diagnosed_at:'2024-06-03', notes:'Иммунодепрессанты' },
+        { id:24, icd_code:'K21',   description:'ГЭРБ',                                  severity:'mild',     patient_id:13, diagnosed_at:'2024-06-10', notes:'Ингибиторы протонной помпы' },
+        { id:25, icd_code:'O10',   description:'Гипертензия при беременности',          severity:'moderate', patient_id:14, diagnosed_at:'2024-06-12', notes:'Наблюдение гинеколога' },
+        { id:26, icd_code:'M17',   description:'Гонартроз',                             severity:'moderate', patient_id:15, diagnosed_at:'2024-06-22', notes:'НПВС, физиотерапия' },
+        { id:27, icd_code:'E66',   description:'Ожирение',                              severity:'mild',     patient_id:15, diagnosed_at:'2024-07-01', notes:'Диетотерапия' },
+      ];
+
+      const seq = { doctors: 10, patients: 15, diagnoses: 27 };
+      save(KEY_DOCTORS,   doctors);
+      save(KEY_PATIENTS,  patients);
+      save(KEY_DIAGNOSES, diagnoses);
+      localStorage.setItem(KEY_SEQ, JSON.stringify(seq));
+    }
+  };
+
+  return DB;
+})();
+
+// ═══════════════════════════════════════════════════════════════════════
+// API — thin async wrapper around DB (same interface as original api.js)
+// ═══════════════════════════════════════════════════════════════════════
+const API = {
+  async getDoctors()           { return DB.getDoctors(); },
+  async getDoctor(id)          { return DB.getDoctor(id); },
+  async createDoctor(data)     { return DB.createDoctor(data); },
+  async updateDoctor(id, data) { return DB.updateDoctor(id, data); },
+  async deleteDoctor(id)       { return DB.deleteDoctor(id); },
+
+  async getPatients()           { return DB.getPatients(); },
+  async getPatient(id)          { return DB.getPatient(id); },
+  async createPatient(data)     { return DB.createPatient(data); },
+  async updatePatient(id, data) { return DB.updatePatient(id, data); },
+  async deletePatient(id)       { return DB.deletePatient(id); },
+  async getPatientDiagnoses(id) { return DB.getPatientDiagnoses(id); },
+
+  async getDiagnoses()              { return DB.getDiagnoses(); },
+  async getDiagnosis(id)            { return DB.getDiagnosis(id); },
+  async createDiagnosis(data)       { return DB.createDiagnosis(data); },
+  async updateDiagnosis(id, data)   { return DB.updateDiagnosis(id, data); },
+  async deleteDiagnosis(id)         { return DB.deleteDiagnosis(id); },
+
+  async getStats() { return DB.getStats(); },
+};
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     RBAC — Role-Based Access Control
+═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+const ROLES = {
+  administrator: {
+    label: 'Администратор', icon: '🛡️', color: '#6366f1', bg: '#eef2ff',
+    description: 'Полный доступ ко всем функциям системы',
+    canCreate:  { doctors: true,  patients: true,  diagnoses: true  },
+    canUpdate:  { doctors: true,  patients: true,  diagnoses: true  },
+    canDelete:  { doctors: true,  patients: true,  diagnoses: true  },
+    canView:    { doctors: true,  patients: true,  diagnoses: true  },
+    canManage:  { doctors: true },
+    canAccess:  ['dashboard','doctors','patients','diagnoses','patient-profile'],
+  },
+  clinician: {
+    label: 'Врач (Клиницист)', icon: '🩺', color: '#0284c7', bg: '#e0f2fe',
+    description: 'Просмотр и редактирование пациентов и диагнозов. Без удалений.',
+    canCreate:  { doctors: false, patients: false,  diagnoses: true  },
+    canUpdate:  { doctors: false, patients: true,   diagnoses: true  },
+    canDelete:  { doctors: false, patients: false,  diagnoses: false },
+    canView:    { doctors: true,  patients: true,   diagnoses: true  },
+    canManage:  { doctors: false },
+    canAccess:  ['dashboard','doctors','patients','diagnoses','patient-profile'],
+  },
+  receptionist: {
+    label: 'Регистратор', icon: '📋', color: '#10b981', bg: '#d1fae5',
+    description: 'Регистрация пациентов и просмотр расписания врачей. Без диагнозов.',
+    canCreate:  { doctors: false, patients: true,   diagnoses: false },
+    canUpdate:  { doctors: false, patients: false,  diagnoses: false },
+    canDelete:  { doctors: false, patients: false,  diagnoses: false },
+    canView:    { doctors: true,  patients: true,   diagnoses: false },
+    canManage:  { doctors: false },
+    canAccess:  ['dashboard','doctors','patients','patient-profile'],
+  },
+};
+
+let currentRole = localStorage.getItem('mrms_role') || 'administrator';
+if (!ROLES[currentRole]) currentRole = 'administrator';
+
+function getRole()    { return currentRole; }
+function getRoleDef() { return ROLES[currentRole]; }
+
+function can(action, resource) {
+  const role   = ROLES[currentRole];
+  if (!role) return false;
+  const bucket = `can${action.charAt(0).toUpperCase() + action.slice(1)}`;
+  return role[bucket]?.[resource] === true;
+}
+function canAccess(page) { return ROLES[currentRole]?.canAccess?.includes(page) ?? false; }
+
+function setRole(newRole) {
+  if (!ROLES[newRole]) return;
+  currentRole = newRole;
+  localStorage.setItem('mrms_role', newRole);
+  applyRoleToUI();
+  navigate(currentPage);
+  loadBadges();
+}
+
+function renderRoleSwitcher() {
+  const role = getRoleDef();
+  return `
+    <div class="role-switcher" id="role-switcher-wrapper">
+      <div class="role-current" id="role-trigger" onclick="toggleRoleMenu()">
+        <span class="role-icon-badge" style="background:${role.bg};color:${role.color}">${role.icon}</span>
+        <div class="role-text">
+          <span class="role-name" id="role-name-display">${role.label}</span>
+          <span class="role-desc-tiny" id="role-desc-display">Роль</span>
+        </div>
+        <span class="role-chevron" id="role-chevron">▾</span>
+      </div>
+      <div class="role-dropdown" id="role-dropdown">
+        ${Object.entries(ROLES).map(([key, r]) => `
+          <div class="role-option ${key === currentRole ? 'active' : ''}" id="role-opt-${key}" onclick="setRole('${key}')">
+            <span class="role-opt-icon" style="background:${r.bg};color:${r.color}">${r.icon}</span>
+            <div class="role-opt-text">
+              <span class="role-opt-name">${r.label}</span>
+              <span class="role-opt-desc">${r.description}</span>
+            </div>
+            ${key === currentRole ? '<span class="role-check">✓</span>' : ''}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+let _roleMenuOpen = false;
+function toggleRoleMenu() {
+  _roleMenuOpen = !_roleMenuOpen;
+  const dd = document.getElementById('role-dropdown');
+  const ch = document.getElementById('role-chevron');
+  if (dd) dd.classList.toggle('open', _roleMenuOpen);
+  if (ch) ch.style.transform = _roleMenuOpen ? 'rotate(180deg)' : '';
+}
+
+document.addEventListener('click', (e) => {
+  if (_roleMenuOpen && !e.target.closest('#role-switcher-wrapper')) {
+    _roleMenuOpen = false;
+    const dd = document.getElementById('role-dropdown');
+    const ch = document.getElementById('role-chevron');
+    if (dd) dd.classList.remove('open');
+    if (ch) ch.style.transform = '';
+  }
+});
+
+function applyRoleToUI() {
+  const role = getRoleDef();
+  const nameEl = document.getElementById('role-name-display');
+  const iconEl = document.querySelector('.role-icon-badge');
+  if (nameEl) nameEl.textContent = role.label;
+  if (iconEl) { iconEl.textContent = role.icon; iconEl.style.background = role.bg; iconEl.style.color = role.color; }
+
+  Object.keys(ROLES).forEach(k => {
+    const opt = document.getElementById(`role-opt-${k}`);
+    if (opt) opt.classList.toggle('active', k === currentRole);
+  });
+
+  const diagNav = document.getElementById('nav-diagnoses');
+  if (diagNav) diagNav.style.display = canAccess('diagnoses') ? 'flex' : 'none';
+  updateRoleBanner();
+}
+
+function renderAccessDenied(page) {
+  const role = getRoleDef();
+  return `
+    <div class="access-denied-wrapper">
+      <div class="access-denied-card">
+        <div class="access-denied-icon">🔒</div>
+        <h2 class="access-denied-title">Доступ ограничен</h2>
+        <p class="access-denied-msg">Роль <strong>${role.label}</strong> не имеет права просматривать эту страницу.</p>
+        <button class="btn btn-primary" onclick="navigate('dashboard')">На главную</button>
+      </div>
+    </div>
+  `;
+}
+
+function updateRoleBanner() {
+  const role   = getRoleDef();
+  const avatar = document.getElementById('user-role-avatar');
+  if (avatar) {
+    avatar.title      = role.label + ' — ' + role.description;
+    avatar.style.background = role.bg;
+    avatar.style.color      = role.color;
+    avatar.textContent      = role.icon;
+  }
+}
+
+function permBtn(action, resource, html, extraClass = '') {
+  if (!can(action, resource)) return '';
+  return `<div class="${extraClass}">${html}</div>`;
+}
+function permShow(action, resource, html) { return can(action, resource) ? html : ''; }
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     APP — Router & Core Utilities
+═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+let currentPage = 'dashboard';
+const pages = ['dashboard','doctors','patients','diagnoses','patient-profile'];
+
+const pageConfig = {
+  'dashboard':       { title: 'Панель управления',      subtitle: 'Обзор системы Care Track Clinic' },
+  'doctors':         { title: 'Врачи',                  subtitle: 'Управление медицинским персоналом' },
+  'patients':        { title: 'Пациенты',               subtitle: 'Картотека пациентов клиники' },
+  'diagnoses':       { title: 'Диагнозы и заболевания', subtitle: 'История диагнозов МКБ-10' },
+  'patient-profile': { title: 'Профиль пациента',       subtitle: 'Детальная карточка пациента' },
+};
+
+function navigate(page, params = {}) {
+  if (!pages.includes(page)) return;
+
+  if (!canAccess(page)) {
+    currentPage = page;
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+    const fallback = document.getElementById('page-dashboard');
+    if (fallback) { fallback.classList.add('active'); fallback.innerHTML = renderAccessDenied(page); }
+    document.getElementById('header-title').textContent = 'Нет доступа';
+    return;
+  }
+
+  currentPage = page;
+
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById(`nav-${page}`);
+  if (navEl) navEl.classList.add('active');
+  else document.getElementById('nav-patients')?.classList.add('active');
+
+  const profileNavItem = document.getElementById('nav-patient-profile');
+  if (page === 'patient-profile' && params.name) {
+    profileNavItem.style.display = 'flex';
+    document.getElementById('nav-profile-name').textContent = params.name.split(' ')[0];
+  } else if (page !== 'patient-profile') {
+    profileNavItem.style.display = 'none';
+  }
+
+  const breadcrumb = document.getElementById('header-breadcrumb');
+  const searchBox  = document.getElementById('header-search-box');
+  if (page === 'patient-profile') {
+    breadcrumb.style.display = 'flex';
+    searchBox.style.display  = 'none';
+  } else {
+    breadcrumb.style.display = 'none';
+    searchBox.style.display  = 'flex';
+  }
+
+  document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+  const viewEl = document.getElementById(`page-${page}`);
+  if (viewEl) viewEl.classList.add('active');
+
+  const cfg = pageConfig[page];
+  document.getElementById('header-title').textContent    = params.title    || cfg.title;
+  document.getElementById('header-subtitle').textContent = params.subtitle || cfg.subtitle;
+
+  if (page === 'dashboard')       loadDashboard();
+  if (page === 'doctors')         loadDoctors();
+  if (page === 'patients')        loadPatients();
+  if (page === 'diagnoses')       loadDiagnoses();
+  if (page === 'patient-profile') loadPatientProfile(params.patientId);
+}
+
+function initApp() {
+  DB.seedIfEmpty();
+
+  const headerRight = document.getElementById('header-right-controls');
+  if (headerRight) headerRight.insertAdjacentHTML('afterbegin', renderRoleSwitcher());
+
+  document.querySelectorAll('.nav-item[data-page]').forEach(el => {
+    el.addEventListener('click', () => navigate(el.dataset.page));
+  });
+
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  document.getElementById('modal-overlay').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  });
+
+  document.getElementById('global-search').addEventListener('input', () => {
+    if (currentPage === 'doctors')   applyDoctorFilters();
+    if (currentPage === 'patients')  applyPatientFilters();
+    if (currentPage === 'diagnoses') applyDiagnosisFilters();
+  });
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+  applyRoleToUI();
+  navigate('dashboard');
+  loadBadges();
+}
+
+async function loadBadges() {
+  try {
+    const stats = await API.getStats();
+    document.getElementById('badge-doctors').textContent   = stats.total_doctors;
+    document.getElementById('badge-patients').textContent  = stats.total_patients;
+    document.getElementById('badge-diagnoses').textContent = stats.total_diagnoses;
+  } catch (e) { console.warn('Could not load badges:', e.message); }
+}
+
+function openModal(title, bodyHTML, footerHTML, size = '') {
+  document.getElementById('modal-title').textContent    = title;
+  document.getElementById('modal-body').innerHTML       = bodyHTML;
+  document.getElementById('modal-footer').innerHTML     = footerHTML;
+  document.getElementById('modal-box').style.maxWidth   = size === 'lg' ? '600px' : '460px';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('modal-body').innerHTML   = '';
+  document.getElementById('modal-footer').innerHTML = '';
+}
+
+function showConfirm(title, message, onConfirm) {
+  const bodyHTML   = `<div style="padding:10px 0;color:var(--text-secondary);line-height:1.5;font-size:14px">${message.replace(/\n/g,'<br>')}</div>`;
+  const footerHTML = `
+    <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+    <button class="btn btn-danger" id="btn-confirm-action">Подтвердить</button>
+  `;
+  openModal(title, bodyHTML, footerHTML);
+  document.getElementById('btn-confirm-action').onclick = () => { closeModal(); onConfirm(); };
+}
+
+function showToast(message, type = 'info') {
+  const icons  = { success: '✓', error: '✗', info: 'i' };
+  const toast  = document.createElement('div');
+  toast.className  = `toast ${type}`;
+  toast.innerHTML  = `<span>${icons[type]}</span> ${message}`;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+
+function setTableCount(id, shown, total) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = shown === total
+    ? `<span style="color:var(--text-secondary);font-size:11px">Всего записей: <b>${total}</b></span>`
+    : `<span style="color:var(--text-secondary);font-size:11px">Показано <b>${shown}</b> из <b>${total}</b></span>`;
+}
+
+function initials(name)  { if (!name) return '?'; return name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr.includes('T') ? dateStr : dateStr + 'T00:00:00');
+  return d.toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric' });
+}
+function formatDateFull(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr.includes('T') ? dateStr : dateStr + 'T00:00:00');
+  return d.toLocaleDateString('ru-RU', { day:'numeric', month:'long', year:'numeric' });
+}
+function severityLabel(s) { return { mild:'Лёгкая', moderate:'Средняя', severe:'Тяжёлая', critical:'Критическая' }[s] || s; }
+function genderLabel(g)   { return g === 'male' ? 'Мужской' : g === 'female' ? 'Женский' : '—'; }
+function calcAge(birthDate) {
+  if (!birthDate) return '—';
+  const today = new Date(), birth = new Date(birthDate.includes('T') ? birthDate : birthDate + 'T00:00:00');
+  let age = today.getFullYear() - birth.getFullYear();
+  if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age--;
+  return `${age} лет`;
+}
+function escapeHtml(text) {
+  const d = document.createElement('div');
+  d.appendChild(document.createTextNode(text || ''));
+  return d.innerHTML;
+}
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     DASHBOARD
+═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+async function loadDashboard() {
+  try {
+    const [stats, patients, diagnoses] = await Promise.all([
+      API.getStats(), API.getPatients(), API.getDiagnoses()
+    ]);
+    document.getElementById('stat-doctors').textContent   = stats.total_doctors;
+    document.getElementById('stat-patients').textContent  = stats.total_patients;
+    document.getElementById('stat-diagnoses').textContent = stats.total_diagnoses;
+    document.getElementById('stat-critical').textContent  = stats.severity_breakdown['critical'] || 0;
+    renderSeverityBars(stats.severity_breakdown, stats.total_diagnoses);
+    renderSpecializations(stats.specialization_breakdown);
+    renderRecentPatients(patients.slice(-5).reverse());
+    renderRecentDiagnoses(diagnoses.slice(-5).reverse());
+  } catch (e) { showToast('Ошибка загрузки дашборда: ' + e.message, 'error'); }
+}
+
+function renderSeverityBars(breakdown, total) {
+  const severities = [
+    { key:'mild',     label:'Лёгкая',     cls:'mild',     dot:'var(--accent-green)' },
+    { key:'moderate', label:'Средняя',     cls:'moderate', dot:'var(--accent-amber)' },
+    { key:'severe',   label:'Тяжёлая',     cls:'severe',   dot:'var(--accent-pink)'  },
+    { key:'critical', label:'Критическая', cls:'critical', dot:'var(--accent-red)'   },
+  ];
+  document.getElementById('severity-bars').innerHTML = severities.map(s => {
+    const count = breakdown[s.key] || 0;
+    const pct   = total > 0 ? Math.round((count / total) * 100) : 0;
+    return `
+      <div class="severity-bar-item">
+        <div class="severity-bar-header">
+          <span class="severity-bar-label">
+            <span style="width:8px;height:8px;border-radius:50%;background:${s.dot};display:inline-block;margin-right:6px"></span>
+            ${s.label}
+          </span>
+          <span class="severity-bar-count">${count} <span style="color:var(--text-secondary);font-weight:400">(${pct}%)</span></span>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${s.cls}" style="width:${pct}%"></div></div>
+      </div>`;
+  }).join('');
+}
+
+function renderSpecializations(breakdown) {
+  const container = document.getElementById('specializations-list');
+  const entries   = Object.entries(breakdown);
+  if (!entries.length) { container.innerHTML = '<div class="empty-state"><p>Нет данных</p></div>'; return; }
+  const colors = ['var(--accent-cyan)','var(--accent-violet)','var(--accent-pink)','var(--accent-green)','var(--accent-amber)'];
+  container.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
+    ${entries.map(([spec, count], i) => {
+      const barColor = colors[i % colors.length];
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="width:8px;height:8px;border-radius:50%;background:${barColor};flex-shrink:0"></span>
+            <span style="color:var(--text-secondary)">${escapeHtml(spec)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="height:4px;width:70px;background:var(--border);border-radius:99px;overflow:hidden">
+              <div style="height:100%;background:${barColor};width:${Math.min(count*15,100)}%;border-radius:99px"></div>
+            </div>
+            <span style="font-weight:600;color:var(--text-primary);min-width:15px;text-align:right">${count}</span>
+          </div>
+        </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderRecentPatients(patients) {
+  const container = document.getElementById('recent-patients-list');
+  if (!patients.length) { container.innerHTML = '<div class="empty-state"><p>Нет пациентов</p></div>'; return; }
+  container.innerHTML = `<div class="activity-list">
+    ${patients.map(p => `
+      <div class="activity-item">
+        <div class="avatar" style="width:28px;height:28px;font-size:10px">${initials(p.full_name)}</div>
+        <div class="activity-meta">
+          <span class="activity-text">${escapeHtml(p.full_name)}</span>
+          <span class="activity-time">${genderLabel(p.gender)} · ${calcAge(p.birth_date)} · Врач: ${escapeHtml(p.doctor_name||'—')}</span>
+        </div>
+        <span class="badge badge-${p.gender||'male'}" style="margin-left:auto">${genderLabel(p.gender)}</span>
+      </div>`).join('')}
+  </div>`;
+}
+
+function renderRecentDiagnoses(diagnoses) {
+  const container = document.getElementById('recent-diagnoses-list');
+  if (!diagnoses.length) { container.innerHTML = '<div class="empty-state"><p>Нет диагнозов</p></div>'; return; }
+  container.innerHTML = `<div class="activity-list">
+    ${diagnoses.map(d => `
+      <div class="activity-item">
+        <div class="activity-dot" style="background:${severityColor(d.severity)}"></div>
+        <div class="activity-meta">
+          <span class="activity-text">${escapeHtml(d.description)}</span>
+          <span class="activity-time">
+            <span class="icd-badge">${escapeHtml(d.icd_code)}</span>
+            · ${escapeHtml(d.patient_name||'—')} · ${formatDate(d.diagnosed_at)}
+          </span>
+        </div>
+        <span class="badge badge-${d.severity}" style="margin-left:auto">${severityLabel(d.severity)}</span>
+      </div>`).join('')}
+  </div>`;
+}
+
+function severityColor(s) {
+  return { mild:'var(--accent-green)', moderate:'var(--accent-amber)', severe:'var(--accent-pink)', critical:'var(--accent-red)' }[s] || 'var(--text-muted)';
+}
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     DOCTORS
+═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+let allDoctors = [];
+
+async function loadDoctors() {
+  try {
+    allDoctors = await API.getDoctors();
+    populateDoctorFilters(allDoctors);
+    applyDoctorFilters();
+    setupDoctorHandlers();
+  } catch (e) {
+    document.getElementById('doctors-tbody').innerHTML = `<tr><td colspan="7"><div class="empty-state"><p>${e.message}</p></div></td></tr>`;
+    showToast('Ошибка загрузки врачей: ' + e.message, 'error');
+  }
+}
+
+function populateDoctorFilters(doctors) {
+  const depts = [...new Set(doctors.map(d=>d.department).filter(Boolean))].sort();
+  const specs  = [...new Set(doctors.map(d=>d.specialization).filter(Boolean))].sort();
+  document.getElementById('filter-doctor-dept').innerHTML = '<option value="">Все отделения</option>' + depts.map(d=>`<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+  document.getElementById('filter-doctor-spec').innerHTML = '<option value="">Все специализации</option>' + specs.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+}
+
+function applyDoctorFilters() {
+  const q    = (document.getElementById('search-doctors')?.value || document.getElementById('global-search')?.value || '').toLowerCase();
+  const dept = document.getElementById('filter-doctor-dept')?.value || '';
+  const spec = document.getElementById('filter-doctor-spec')?.value || '';
+  const filtered = allDoctors.filter(d => {
+    const matchQ    = !q || d.full_name.toLowerCase().includes(q) || d.specialization.toLowerCase().includes(q) || d.department.toLowerCase().includes(q);
+    const matchDept = !dept || d.department === dept;
+    const matchSpec = !spec || d.specialization === spec;
+    return matchQ && matchDept && matchSpec;
+  });
+  renderDoctorsTable(filtered);
+  setTableCount('doctors-count', filtered.length, allDoctors.length);
+}
+
+function renderDoctorsTable(doctors) {
+  const tbody = document.getElementById('doctors-tbody');
+  if (!doctors.length) { tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><p>Врачи не найдены</p></div></td></tr>`; return; }
+  tbody.innerHTML = doctors.map(doc => `
+    <tr>
+      <td>
+        <div class="name-cell">
+          <div class="avatar">${initials(doc.full_name)}</div>
+          <div class="name-meta">
+            <span class="name-primary">${escapeHtml(doc.full_name)}</span>
+            <span class="name-secondary">ID #${doc.id}</span>
+          </div>
+        </div>
+      </td>
+      <td><span class="badge badge-spec">${escapeHtml(doc.specialization)}</span></td>
+      <td>${escapeHtml(doc.department)}</td>
+      <td style="color:var(--text-secondary)">${escapeHtml(doc.phone||'—')}</td>
+      <td style="color:var(--text-secondary)">${escapeHtml(doc.email||'—')}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="navigate('patients')" style="padding:2px 6px"><b>${doc.patient_count??0}</b> пац.</button></td>
+      <td>
+        <div class="action-btns">
+          ${can('update','doctors') ? `<button class="btn btn-secondary btn-sm" onclick="editDoctor(${doc.id})" title="Редактировать">✏️ Изм.</button>` : ''}
+          ${can('delete','doctors') ? `<button class="btn btn-danger btn-sm" onclick="deleteDoctor(${doc.id},'${escapeHtml(doc.full_name)}')" title="Удалить">🗑️ Удал.</button>` : ''}
+          ${!can('update','doctors') && !can('delete','doctors') ? `<span style="color:var(--text-muted);font-size:11px">🔒 Просмотр</span>` : ''}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function setupDoctorHandlers() {
+  const addBtn = document.getElementById('btn-add-doctor');
+  if (addBtn) {
+    if (can('create','doctors')) { addBtn.style.display = ''; addBtn.onclick = () => openDoctorModal(null); }
+    else addBtn.style.display = 'none';
+  }
+  document.getElementById('search-doctors').oninput          = applyDoctorFilters;
+  document.getElementById('filter-doctor-dept').onchange     = applyDoctorFilters;
+  document.getElementById('filter-doctor-spec').onchange     = applyDoctorFilters;
+}
+
+function openDoctorModal(doc) {
+  const isEdit = !!doc;
+  const v = (id) => isEdit && doc[id] ? escapeHtml(doc[id]) : '';
+  const body = `
+    <div class="form-grid">
+      <div class="form-group full"><label class="form-label">Полное имя *</label><input class="form-control" id="f-full_name" type="text" placeholder="ФИО врача" value="${v('full_name')}" /></div>
+      <div class="form-group"><label class="form-label">Специализация *</label><input class="form-control" id="f-specialization" type="text" placeholder="напр. Кардиолог" value="${v('specialization')}" /></div>
+      <div class="form-group"><label class="form-label">Отделение *</label><input class="form-control" id="f-department" type="text" placeholder="напр. Кардиологическое" value="${v('department')}" /></div>
+      <div class="form-group"><label class="form-label">Телефон</label><input class="form-control" id="f-phone" type="text" placeholder="+998 90 000-00-00" value="${v('phone')}" /></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="f-email" type="email" placeholder="doctor@caretrack.uz" value="${v('email')}" /></div>
+    </div>`;
+  const footer = `
+    <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+    <button class="btn btn-primary" onclick="saveDoctorForm(${isEdit ? doc.id : 'null'})">${isEdit ? 'Сохранить' : 'Создать'}</button>`;
+  openModal(isEdit ? 'Редактировать врача' : 'Новый врач', body, footer);
+  setTimeout(() => document.getElementById('f-full_name')?.focus(), 100);
+}
+
+async function editDoctor(id) {
+  try { const doc = await API.getDoctor(id); openDoctorModal(doc); }
+  catch (e) { showToast('Ошибка: ' + e.message, 'error'); }
+}
+
+async function saveDoctorForm(id) {
+  const data = {
+    full_name:      document.getElementById('f-full_name').value.trim(),
+    specialization: document.getElementById('f-specialization').value.trim(),
+    department:     document.getElementById('f-department').value.trim(),
+    phone:          document.getElementById('f-phone').value.trim() || null,
+    email:          document.getElementById('f-email').value.trim() || null,
+  };
+  if (!data.full_name)      { showToast('Введите имя врача', 'error'); return; }
+  if (!data.specialization) { showToast('Введите специализацию', 'error'); return; }
+  if (!data.department)     { showToast('Введите отделение', 'error'); return; }
+  try {
+    if (id) { await API.updateDoctor(id, data); showToast('Данные врача обновлены', 'success'); }
+    else    { await API.createDoctor(data);      showToast('Врач добавлен в систему', 'success'); }
+    closeModal(); loadDoctors(); loadBadges();
+  } catch (e) { showToast('Ошибка: ' + e.message, 'error'); }
+}
+
+function deleteDoctor(id, name) {
+  showConfirm('Удаление врача', `Удалить врача "${name}"?\n\n⚠️ Это также удалит всех его пациентов и их диагнозы.`, async () => {
+    try { await API.deleteDoctor(id); showToast(`Врач "${name}" удалён`, 'success'); loadDoctors(); loadBadges(); }
+    catch (e) { showToast('Ошибка удаления: ' + e.message, 'error'); }
+  });
+}
+
+function getDoctorsList() { return allDoctors; }
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     PATIENTS
+═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+let allPatients       = [];
+let patientsDoctorsList = [];
+
+async function loadPatients() {
+  try {
+    [allPatients, patientsDoctorsList] = await Promise.all([API.getPatients(), API.getDoctors()]);
+    populatePatientFilters(patientsDoctorsList);
+    applyPatientFilters();
+    setupPatientHandlers();
+  } catch (e) {
+    document.getElementById('patients-tbody').innerHTML = `<tr><td colspan="7"><div class="empty-state"><p>${e.message}</p></div></td></tr>`;
+    showToast('Ошибка загрузки пациентов: ' + e.message, 'error');
+  }
+}
+
+function populatePatientFilters(doctors) {
+  document.getElementById('filter-patient-doctor').innerHTML = '<option value="">Все врачи</option>' +
+    doctors.map(d => `<option value="${d.id}">${escapeHtml(d.full_name)}</option>`).join('');
+}
+
+function applyPatientFilters() {
+  const q      = (document.getElementById('search-patients')?.value || document.getElementById('global-search')?.value || '').toLowerCase();
+  const gender = document.getElementById('filter-patient-gender')?.value || '';
+  const blood  = document.getElementById('filter-patient-blood')?.value  || '';
+  const docId  = document.getElementById('filter-patient-doctor')?.value || '';
+  const filtered = allPatients.filter(p => {
+    const matchQ      = !q || p.full_name.toLowerCase().includes(q) || (p.doctor_name||'').toLowerCase().includes(q) || (p.address||'').toLowerCase().includes(q);
+    const matchGender = !gender || p.gender === gender;
+    const matchBlood  = !blood  || p.blood_type === blood;
+    const matchDoc    = !docId  || String(p.doctor_id) === docId;
+    return matchQ && matchGender && matchBlood && matchDoc;
+  });
+  renderPatientsTable(filtered);
+  setTableCount('patients-count', filtered.length, allPatients.length);
+}
+
+function renderPatientsTable(patients) {
+  const tbody = document.getElementById('patients-tbody');
+  if (!patients.length) { tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><p>Пациенты не найдены</p></div></td></tr>`; return; }
+  tbody.innerHTML = patients.map(p => `
+    <tr class="clickable-row" onclick="openPatientProfile(${p.id})" style="cursor:pointer" title="Открыть профиль">
+      <td>
+        <div class="name-cell">
+          <div class="avatar">${initials(p.full_name)}</div>
+          <div class="name-meta">
+            <span class="name-primary">${escapeHtml(p.full_name)}</span>
+            <span class="name-secondary">${p.blood_type ? '🩸 '+escapeHtml(p.blood_type) : 'ID #'+p.id}</span>
+          </div>
+        </div>
+      </td>
+      <td><span class="badge badge-${p.gender||'male'}">${genderLabel(p.gender)}</span></td>
+      <td style="color:var(--text-secondary)">${formatDate(p.birth_date)} <span style="color:var(--text-muted);font-size:11px">(${calcAge(p.birth_date)})</span></td>
+      <td>${p.blood_type ? `<span style="font-weight:700;color:var(--accent-pink)">${escapeHtml(p.blood_type)}</span>` : '<span style="color:var(--text-muted)">—</span>'}</td>
+      <td style="color:var(--text-secondary)">${escapeHtml(p.phone||'—')}</td>
+      <td><span class="badge badge-spec">${escapeHtml(p.doctor_name||'—')}</span></td>
+      <td onclick="event.stopPropagation()">
+        <div class="action-btns">
+          <button class="btn btn-secondary btn-sm" onclick="openPatientProfile(${p.id})" title="Профиль пациента">👤 Профиль</button>
+          ${can('update','patients') ? `<button class="btn btn-secondary btn-sm" onclick="editPatient(${p.id})" title="Редактировать">✏️ Изм.</button>` : ''}
+          ${can('delete','patients') ? `<button class="btn btn-danger btn-sm" onclick="deletePatient(${p.id},'${escapeHtml(p.full_name)}')" title="Удалить">🗑️ Удал.</button>` : ''}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function openPatientProfile(patientId) {
+  const patient = allPatients.find(p => p.id === patientId);
+  navigate('patient-profile', {
+    patientId,
+    name:     patient?.full_name || 'Профиль',
+    title:    patient?.full_name || 'Профиль пациента',
+    subtitle: patient ? `${genderLabel(patient.gender)} · ${calcAge(patient.birth_date)}` : '',
+  });
+}
+
+function setupPatientHandlers() {
+  const addBtn = document.getElementById('btn-add-patient');
+  if (addBtn) {
+    if (can('create','patients')) { addBtn.style.display = ''; addBtn.onclick = () => openPatientModal(null); }
+    else addBtn.style.display = 'none';
+  }
+  document.getElementById('search-patients').oninput           = applyPatientFilters;
+  document.getElementById('filter-patient-gender').onchange    = applyPatientFilters;
+  document.getElementById('filter-patient-blood').onchange     = applyPatientFilters;
+  document.getElementById('filter-patient-doctor').onchange    = applyPatientFilters;
+}
+
+function buildDoctorOptions(selectedId) {
+  const list = patientsDoctorsList.length ? patientsDoctorsList : (allDoctors || []);
+  return list.map(d => `<option value="${d.id}" ${d.id===selectedId ? 'selected':''}>${escapeHtml(d.full_name)} — ${escapeHtml(d.specialization)}</option>`).join('');
+}
+
+async function openPatientModal(pat) {
+  if (!patientsDoctorsList || !patientsDoctorsList.length) {
+    try { patientsDoctorsList = await API.getDoctors(); }
+    catch (e) { showToast('Ошибка загрузки списка врачей: ' + e.message, 'error'); }
+  }
+  const isEdit = !!pat;
+  const v = (id) => isEdit && pat[id] ? escapeHtml(String(pat[id])) : '';
+  const body = `
+    <div class="form-grid">
+      <div class="form-group full"><label class="form-label">Полное имя *</label><input class="form-control" id="f-full_name" type="text" placeholder="ФИО пациента" value="${v('full_name')}" /></div>
+      <div class="form-group"><label class="form-label">Пол</label>
+        <select class="form-control" id="f-gender">
+          <option value="">— Не указан —</option>
+          <option value="male"   ${isEdit&&pat.gender==='male'   ?'selected':''}>Мужской</option>
+          <option value="female" ${isEdit&&pat.gender==='female' ?'selected':''}>Женский</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Дата рождения</label><input class="form-control" id="f-birth_date" type="date" value="${isEdit&&pat.birth_date?pat.birth_date:''}" /></div>
+      <div class="form-group"><label class="form-label">Телефон</label><input class="form-control" id="f-phone" type="text" placeholder="+998 90 000-00-00" value="${v('phone')}" /></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="f-email" type="email" value="${v('email')}" /></div>
+      <div class="form-group"><label class="form-label">Группа крови</label>
+        <select class="form-control" id="f-blood_type">
+          <option value="">— Не указана —</option>
+          ${['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(bt=>`<option value="${bt}" ${isEdit&&pat.blood_type===bt?'selected':''}>${bt}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group full"><label class="form-label">Лечащий врач *</label>
+        <select class="form-control" id="f-doctor_id">
+          <option value="">— Выберите врача —</option>
+          ${buildDoctorOptions(isEdit ? pat.doctor_id : null)}
+        </select>
+      </div>
+      <div class="form-group full"><label class="form-label">Адрес</label><input class="form-control" id="f-address" type="text" placeholder="Город, улица, дом" value="${v('address')}" /></div>
+    </div>`;
+  const footer = `
+    <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+    <button class="btn btn-primary" onclick="savePatientForm(${isEdit ? pat.id : 'null'})">${isEdit ? 'Сохранить' : 'Создать'}</button>`;
+  openModal(isEdit ? 'Редактировать пациента' : 'Новый пациент', body, footer);
+  setTimeout(() => document.getElementById('f-full_name')?.focus(), 100);
+}
+
+async function editPatient(id) {
+  try { const pat = await API.getPatient(id); await openPatientModal(pat); }
+  catch (e) { showToast('Ошибка: ' + e.message, 'error'); }
+}
+
+async function savePatientForm(id) {
+  const fullName = document.getElementById('f-full_name').value.trim();
+  const doctorId = parseInt(document.getElementById('f-doctor_id').value);
+  if (!fullName)  { showToast('Введите имя пациента', 'error'); return; }
+  if (!doctorId)  { showToast('Выберите лечащего врача', 'error'); return; }
+  const data = {
+    full_name:  fullName,
+    gender:     document.getElementById('f-gender').value || null,
+    birth_date: document.getElementById('f-birth_date').value || null,
+    phone:      document.getElementById('f-phone').value.trim() || null,
+    email:      document.getElementById('f-email').value.trim() || null,
+    blood_type: document.getElementById('f-blood_type').value || null,
+    address:    document.getElementById('f-address').value.trim() || null,
+    doctor_id:  doctorId,
+  };
+  try {
+    if (id) { await API.updatePatient(id, data); showToast('Данные пациента обновлены', 'success'); }
+    else    { await API.createPatient(data);      showToast('Пациент зарегистрирован', 'success'); }
+    closeModal(); loadPatients(); loadBadges();
+    if (currentPage === 'patient-profile' && window.currentProfileId === id) loadPatientProfile(id);
+  } catch (e) { showToast('Ошибка: ' + e.message, 'error'); }
+}
+
+function deletePatient(id, name) {
+  showConfirm('Удаление пациента', `Удалить пациента "${name}"?\n\n⚠️ Это также удалит все его диагнозы.`, async () => {
+    try { await API.deletePatient(id); showToast(`Пациент "${name}" удалён`, 'success'); loadPatients(); loadBadges(); }
+    catch (e) { showToast('Ошибка удаления: ' + e.message, 'error'); }
+  });
+}
+
+function getPatientsList() { return allPatients; }
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     DIAGNOSES
+═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+let allDiagnoses = [];
+let diagnosesPatientsCache = [];
+
+async function loadDiagnoses() {
+  if (!can('view','diagnoses')) {
+    document.getElementById('diagnoses-tbody').innerHTML = `<tr><td colspan="7">
+      <div class="access-denied-inline">
+        <span class="ad-icon">🔒</span>
+        <p>Роль <strong>${getRoleDef().label}</strong> не имеет доступа к диагнозам.</p>
+      </div></td></tr>`;
+    const addBtn = document.getElementById('btn-add-diagnosis');
+    if (addBtn) addBtn.style.display = 'none';
+    return;
+  }
+  try {
+    [allDiagnoses, diagnosesPatientsCache] = await Promise.all([API.getDiagnoses(), API.getPatients()]);
+    populateDiagnosisFilters(diagnosesPatientsCache);
+    applyDiagnosisFilters();
+    setupDiagnosisHandlers();
+  } catch (e) {
+    document.getElementById('diagnoses-tbody').innerHTML = `<tr><td colspan="7"><div class="empty-state"><p>${e.message}</p></div></td></tr>`;
+    showToast('Ошибка загрузки диагнозов: ' + e.message, 'error');
+  }
+}
+
+function populateDiagnosisFilters(patients) {
+  document.getElementById('filter-diagnosis-patient').innerHTML = '<option value="">Все пациенты</option>' +
+    patients.map(p => `<option value="${p.id}">${escapeHtml(p.full_name)}</option>`).join('');
+}
+
+function applyDiagnosisFilters() {
+  const q        = (document.getElementById('search-diagnoses')?.value || document.getElementById('global-search')?.value || '').toLowerCase();
+  const severity = document.getElementById('filter-diagnosis-severity')?.value || '';
+  const patId    = document.getElementById('filter-diagnosis-patient')?.value  || '';
+  const filtered = allDiagnoses.filter(d => {
+    const matchQ   = !q || d.icd_code.toLowerCase().includes(q) || d.description.toLowerCase().includes(q) || (d.patient_name||'').toLowerCase().includes(q) || (d.notes||'').toLowerCase().includes(q);
+    const matchSev = !severity || d.severity === severity;
+    const matchPat = !patId    || String(d.patient_id) === patId;
+    return matchQ && matchSev && matchPat;
+  });
+  renderDiagnosesTable(filtered);
+  setTableCount('diagnoses-count', filtered.length, allDiagnoses.length);
+}
+
+function renderDiagnosesTable(diagnoses) {
+  const tbody = document.getElementById('diagnoses-tbody');
+  if (!diagnoses.length) { tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><p>Диагнозы не найдены</p></div></td></tr>`; return; }
+  tbody.innerHTML = diagnoses.map(d => `
+    <tr>
+      <td><span class="icd-badge">${escapeHtml(d.icd_code)}</span></td>
+      <td><span style="font-weight:500">${escapeHtml(d.description)}</span></td>
+      <td><span class="badge badge-${d.severity}">${severityLabel(d.severity)}</span></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="openPatientProfileFromDiagnosis(${d.patient_id})" style="padding:2px 6px">👤 ${escapeHtml(d.patient_name||'—')}</button></td>
+      <td style="color:var(--text-secondary);white-space:nowrap">${formatDate(d.diagnosed_at)}</td>
+      <td style="color:var(--text-secondary);font-size:11px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(d.notes||'')}">${d.notes?escapeHtml(d.notes):'—'}</td>
+      <td>
+        <div class="action-btns">
+          ${can('update','diagnoses') ? `<button class="btn btn-secondary btn-sm" onclick="editDiagnosis(${d.id})" title="Редактировать">✏️ Изм.</button>` : ''}
+          ${can('delete','diagnoses') ? `<button class="btn btn-danger btn-sm" onclick="deleteDiagnosis(${d.id},'${escapeHtml(d.icd_code)}')" title="Удалить">🗑️ Удал.</button>` : ''}
+          ${!can('update','diagnoses')&&!can('delete','diagnoses') ? `<span style="color:var(--text-muted);font-size:11px">🔒 Просмотр</span>` : ''}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+async function openPatientProfileFromDiagnosis(patientId) {
+  try {
+    const patient = await API.getPatient(patientId);
+    navigate('patient-profile', {
+      patientId, name: patient.full_name, title: patient.full_name,
+      subtitle: `${genderLabel(patient.gender)} · ${calcAge(patient.birth_date)}`,
+    });
+  } catch (e) { showToast('Ошибка: ' + e.message, 'error'); }
+}
+
+function setupDiagnosisHandlers() {
+  const addBtn = document.getElementById('btn-add-diagnosis');
+  if (addBtn) {
+    if (can('create','diagnoses')) { addBtn.style.display = ''; addBtn.onclick = () => openDiagnosisModal(null); }
+    else addBtn.style.display = 'none';
+  }
+  document.getElementById('search-diagnoses').oninput            = applyDiagnosisFilters;
+  document.getElementById('filter-diagnosis-severity').onchange  = applyDiagnosisFilters;
+  document.getElementById('filter-diagnosis-patient').onchange   = applyDiagnosisFilters;
+}
+
+function buildPatientOptions(selectedId) {
+  return diagnosesPatientsCache.map(p => `<option value="${p.id}" ${p.id===selectedId?'selected':''}>${escapeHtml(p.full_name)}</option>`).join('');
+}
+
+async function openDiagnosisModal(diag, preselectedPatientId = null) {
+  if (!diagnosesPatientsCache || !diagnosesPatientsCache.length) {
+    try { diagnosesPatientsCache = await API.getPatients(); }
+    catch (e) { showToast('Ошибка загрузки списка пациентов: ' + e.message, 'error'); }
+  }
+  const isEdit       = !!diag;
+  const selectedPatId = isEdit ? diag.patient_id : preselectedPatientId;
+  const body = `
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Код МКБ-10 *</label>
+        <input class="form-control" id="f-icd_code" type="text" placeholder="напр. I10, J18.1" value="${isEdit ? escapeHtml(diag.icd_code) : ''}" style="font-family:monospace;font-weight:700" />
+      </div>
+      <div class="form-group"><label class="form-label">Степень тяжести *</label>
+        <select class="form-control" id="f-severity">
+          ${[['mild','Лёгкая'],['moderate','Средняя'],['severe','Тяжёлая'],['critical','Критическая']].map(([v,l])=>`<option value="${v}" ${isEdit&&diag.severity===v?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group full"><label class="form-label">Описание диагноза *</label>
+        <input class="form-control" id="f-description" type="text" placeholder="Клиническое описание диагноза" value="${isEdit ? escapeHtml(diag.description) : ''}" />
+      </div>
+      <div class="form-group full"><label class="form-label">Пациент *</label>
+        <select class="form-control" id="f-patient_id">
+          <option value="">— Выберите пациента —</option>
+          ${buildPatientOptions(selectedPatId)}
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Дата постановки</label>
+        <input class="form-control" id="f-diagnosed_at" type="date" value="${isEdit&&diag.diagnosed_at?diag.diagnosed_at:''}" />
+      </div>
+      <div class="form-group full"><label class="form-label">Заметки врача</label>
+        <textarea class="form-control" id="f-notes" rows="3" placeholder="Дополнительные клинические заметки...">${isEdit&&diag.notes?escapeHtml(diag.notes):''}</textarea>
+      </div>
+    </div>`;
+  const footer = `
+    <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+    <button class="btn btn-primary" onclick="saveDiagnosisForm(${isEdit ? diag.id : 'null'})">${isEdit ? 'Сохранить' : 'Создать'}</button>`;
+  openModal(isEdit ? 'Редактировать диагноз' : 'Новый диагноз', body, footer);
+  setTimeout(() => document.getElementById('f-icd_code')?.focus(), 100);
+}
+
+async function editDiagnosis(id) {
+  try { const diag = await API.getDiagnosis(id); await openDiagnosisModal(diag); }
+  catch (e) { showToast('Ошибка: ' + e.message, 'error'); }
+}
+
+async function saveDiagnosisForm(id) {
+  const icdCode     = document.getElementById('f-icd_code').value.trim().toUpperCase();
+  const description = document.getElementById('f-description').value.trim();
+  const patientId   = parseInt(document.getElementById('f-patient_id').value);
+  const severity    = document.getElementById('f-severity').value;
+  const diagnosedAt = document.getElementById('f-diagnosed_at').value || null;
+  const notes       = document.getElementById('f-notes').value.trim() || null;
+  if (!icdCode)    { showToast('Введите код МКБ-10', 'error'); return; }
+  if (!description){ showToast('Введите описание диагноза', 'error'); return; }
+  if (!patientId)  { showToast('Выберите пациента', 'error'); return; }
+  const data = { icd_code:icdCode, description, severity, patient_id:patientId, diagnosed_at:diagnosedAt, notes };
+  try {
+    if (id) { await API.updateDiagnosis(id, data); showToast('Диагноз обновлён', 'success'); }
+    else    { await API.createDiagnosis(data);      showToast('Диагноз добавлен', 'success'); }
+    closeModal(); loadDiagnoses(); loadBadges();
+    if (currentPage === 'patient-profile') loadPatientProfile(window.currentProfileId);
+  } catch (e) { showToast('Ошибка: ' + e.message, 'error'); }
+}
+
+function deleteDiagnosis(id, code) {
+  showConfirm('Удаление диагноза', `Удалить диагноз с кодом МКБ "${code}"?`, async () => {
+    try { await API.deleteDiagnosis(id); showToast(`Диагноз "${code}" удалён`, 'success'); loadDiagnoses(); loadBadges(); if (currentPage === 'patient-profile') loadPatientProfile(window.currentProfileId); }
+    catch (e) { showToast('Ошибка удаления: ' + e.message, 'error'); }
+  });
+}
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     PATIENT PROFILE
+═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+window.currentProfileId = null;
+
+async function loadPatientProfile(patientId) {
+  window.currentProfileId = patientId;
+  const container = document.getElementById('profile-content');
+  container.innerHTML = `<div class="loading-spinner"><div class="spinner"></div></div>`;
+  try {
+    const [patient, diagnoses] = await Promise.all([
+      API.getPatient(patientId),
+      API.getPatientDiagnoses(patientId)
+    ]);
+    let doctor = null;
+    if (patient.doctor_id) {
+      try { doctor = await API.getDoctor(patient.doctor_id); } catch (_) {}
+    }
+    if (currentPage === 'patient-profile') {
+      document.getElementById('header-title').textContent    = patient.full_name;
+      document.getElementById('header-subtitle').textContent = `${genderLabel(patient.gender)} · ${calcAge(patient.birth_date)}`;
+      const profileNavItem = document.getElementById('nav-patient-profile');
+      if (profileNavItem) {
+        profileNavItem.style.display = 'flex';
+        document.getElementById('nav-profile-name').textContent = patient.full_name.split(' ')[0];
+      }
+    }
+    container.innerHTML = `
+      <div class="profile-layout">
+        <div class="profile-sidebar">
+          <div class="card profile-info-card">
+            <div class="profile-avatar-wrapper">
+              <div class="profile-avatar">${initials(patient.full_name)}</div>
+              <h2 class="profile-name">${escapeHtml(patient.full_name)}</h2>
+              <span class="profile-role">Пациент ID #${patient.id}</span>
+            </div>
+            <div class="divider"></div>
+            <div class="info-list" style="padding:0 24px">
+              <div class="info-item"><span class="info-label">Пол</span><span class="info-value"><span class="badge badge-${patient.gender||'male'}">${genderLabel(patient.gender)}</span></span></div>
+              <div class="info-item"><span class="info-label">Дата рождения</span><span class="info-value">${formatDateFull(patient.birth_date)}<br/><span style="color:var(--text-muted);font-size:11px">(${calcAge(patient.birth_date)})</span></span></div>
+              <div class="info-item"><span class="info-label">Группа крови</span><span class="info-value" style="font-weight:700;color:var(--accent-pink)">${escapeHtml(patient.blood_type||'—')}</span></div>
+              <div class="info-item"><span class="info-label">Телефон</span><span class="info-value">${escapeHtml(patient.phone||'—')}</span></div>
+              <div class="info-item"><span class="info-label">Email</span><span class="info-value">${escapeHtml(patient.email||'—')}</span></div>
+              <div class="info-item"><span class="info-label">Адрес</span><span class="info-value">${escapeHtml(patient.address||'—')}</span></div>
+              <div class="info-item"><span class="info-label">Регистрация</span><span class="info-value">${formatDate(patient.created_at?.split('T')[0])}</span></div>
+            </div>
+            ${can('update','patients') ? `
+            <div style="margin:16px 24px 24px;display:flex;gap:8px;">
+              <button class="btn btn-secondary btn-sm" style="flex:1;justify-content:center" onclick="editPatient(${patient.id})">✏️ Изменить данные</button>
+            </div>` : ''}
+          </div>
+
+          <div class="card doctor-info-card">
+            <div class="card-header" style="padding:12px 16px 0">
+              <div class="card-title" style="display:flex;align-items:center;gap:6px">🩺 Лечащий врач</div>
+            </div>
+            <div class="card-body" style="padding:12px 16px">
+              ${doctor ? `
+                <div class="doctor-profile-brief">
+                  <div class="name-primary">${escapeHtml(doctor.full_name)}</div>
+                  <div class="badge badge-spec" style="margin:4px 0 10px">${escapeHtml(doctor.specialization)}</div>
+                  <div class="info-list compact">
+                    <div class="info-item"><span class="info-label">Отделение</span><span class="info-value">${escapeHtml(doctor.department)}</span></div>
+                    <div class="info-item"><span class="info-label">Телефон</span><span class="info-value">${escapeHtml(doctor.phone||'—')}</span></div>
+                    <div class="info-item"><span class="info-label">Email</span><span class="info-value">${escapeHtml(doctor.email||'—')}</span></div>
+                  </div>
+                </div>` : `<p style="color:var(--text-muted)">Врач не назначен</p>`}
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-main">
+          <div class="stats-mini-grid">
+            <div class="stat-mini-card"><span class="stat-mini-label">Всего диагнозов</span><span class="stat-mini-value">${diagnoses.length}</span></div>
+            <div class="stat-mini-card"><span class="stat-mini-label">Критических</span><span class="stat-mini-value" style="color:var(--accent-red)">${diagnoses.filter(d=>d.severity==='critical').length}</span></div>
+            <div class="stat-mini-card"><span class="stat-mini-label">Тяжёлых</span><span class="stat-mini-value" style="color:var(--accent-pink)">${diagnoses.filter(d=>d.severity==='severe').length}</span></div>
+          </div>
+
+          <div class="card" style="margin-top:16px">
+            <div class="card-header">
+              <div>
+                <div class="card-title">История диагнозов</div>
+                <div class="card-subtitle">Клиническая картина пациента</div>
+              </div>
+              ${can('create','diagnoses') ? `<button class="btn btn-primary btn-sm" onclick="openDiagnosisModal(null,${patient.id})">➕ Поставить диагноз</button>` : ''}
+            </div>
+            <div class="card-body" style="padding:0 0 16px">
+              <div class="data-table-wrapper">
+                <table class="data-table">
+                  <thead><tr><th>Код МКБ</th><th>Описание</th><th>Тяжесть</th><th>Дата постановки</th><th>Заметки врача</th><th>Действия</th></tr></thead>
+                  <tbody>
+                    ${diagnoses.length ? diagnoses.map(d => `
+                      <tr>
+                        <td><span class="icd-badge">${escapeHtml(d.icd_code)}</span></td>
+                        <td><span style="font-weight:500">${escapeHtml(d.description)}</span></td>
+                        <td><span class="badge badge-${d.severity}">${severityLabel(d.severity)}</span></td>
+                        <td style="color:var(--text-secondary);white-space:nowrap">${formatDate(d.diagnosed_at)}</td>
+                        <td style="max-width:200px;color:var(--text-secondary)">${d.notes ? escapeHtml(d.notes) : '<span style="color:var(--text-muted)">—</span>'}</td>
+                        <td>
+                          <div class="action-btns">
+                            ${can('update','diagnoses') ? `<button class="btn btn-secondary btn-sm" onclick="editDiagnosis(${d.id})" title="Редактировать">✏️ Изм.</button>` : ''}
+                            ${can('delete','diagnoses') ? `<button class="btn btn-danger btn-sm" onclick="deleteDiagnosis(${d.id},'${escapeHtml(d.icd_code)}')" title="Удалить">🗑️ Удал.</button>` : ''}
+                            ${!can('update','diagnoses')&&!can('delete','diagnoses') ? `<span style="color:var(--text-muted);font-size:11px">🔒 Просмотр</span>` : ''}
+                          </div>
+                        </td>
+                      </tr>`).join('') : `
+                      <tr><td colspan="6"><div class="empty-state"><p>У пациента нет зарегистрированных диагнозов</p></div></td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  } catch (e) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <p>Не удалось загрузить профиль пациента: ${e.message}</p>
+        <button class="btn btn-secondary btn-sm" onclick="navigate('patients')" style="margin-top:16px">Вернуться к списку</button>
+      </div>`;
+    showToast('Ошибка загрузки профиля: ' + e.message, 'error');
+  }
+}
+</script>
+
+<!-- ── Init ── -->
+<script>
+  document.getElementById('api-host-label').textContent = 'Хранилище: браузер';
   initApp();
 </script>
 
